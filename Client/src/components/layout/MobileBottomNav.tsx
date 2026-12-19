@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Compass, PlusCircle, PackageCheck, User } from 'lucide-react';
+import { Home, Store, PlusCircle, Tags, User } from 'lucide-react';
 import { useMarketplace } from '../../context/MarketplaceContext';
 
 export const MobileBottomNav: React.FC = () => {
@@ -15,9 +15,9 @@ export const MobileBottomNav: React.FC = () => {
 
   const items = [
     { label: 'Home', to: '/', icon: Home },
-    { label: 'Explore', to: '/buyers', icon: Compass },
     { label: 'Sell', to: '/sell', icon: PlusCircle, isPrimary: true },
-    { label: 'Orders', to: '/orders', icon: PackageCheck },
+    { label: 'Buyers', to: '/buyers', icon: Store },
+    { label: 'Offers', to: '/offers', icon: Tags },
     { label: 'Profile', to: profilePath, icon: User },
   ];
 

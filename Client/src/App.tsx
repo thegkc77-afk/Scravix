@@ -2,7 +2,6 @@ import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
 import { MarketplaceProvider } from './context/MarketplaceContext';
 import { DemoNoticeBar } from './components/common/DemoNoticeBar';
 import { Navbar } from './components/layout/Navbar';
-import { Footer } from './components/layout/Footer';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { HomePage } from './pages/HomePage';
 import { SellScrapPage } from './pages/SellScrapPage';
@@ -22,7 +21,7 @@ export function App() {
         <div className="min-h-screen flex flex-col bg-[#F7F8F3] text-[#15231B]">
           <DemoNoticeBar />
           <Navbar />
-          <main className="flex-1">
+          <main className="flex-1 pb-24 md:pb-0">
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/sell" element={<SellScrapPage />} />
@@ -38,7 +37,6 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
-          <Footer />
           <MobileBottomNav />
         </div>
       </BrowserRouter>
