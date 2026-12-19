@@ -173,7 +173,7 @@ export const SellScrapPage: React.FC = () => {
   if (submittedListing) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="bg-white border border-[#DFE5DE] rounded-[12px] p-8 text-center space-y-5 shadow-xs">
+        <div className="bg-white border border-[#DFE5DE] rounded-[18px] p-8 text-center space-y-5 shadow-xs">
           <div className="w-14 h-14 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -189,7 +189,7 @@ export const SellScrapPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[12px] p-4 text-left grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[18px] p-4 text-left grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>
               <span className="text-[#647067] block">Materials</span>
               <strong className="text-[#15231B]">{submittedListing.items.length} item(s)</strong>
@@ -231,18 +231,26 @@ export const SellScrapPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <div className="mb-6">
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#15231B]">
-          Sell Your Scrap
-        </h1>
-        <p className="text-sm text-[#647067] mt-1">
-          Add one or multiple scrap materials to receive comparable offers from nearby buyers.
-        </p>
-      </div>
+    <div className="bg-[#F7F8F3]">
+      <section className="sx-band sx-band--white" style={{ paddingBottom: 24 }}>
+        <div className="sx-wrap">
+          <span className="sx-eyebrow">New listing</span>
+          <h1 className="sx-h1" style={{ fontSize: 'clamp(28px, 5vw, 46px)' }}>
+            What are you
+            <br />
+            <span className="sx-accent">selling today?</span>
+          </h1>
+          <p className="sx-lead">
+            Add one or several materials and every buyer whose capacity fits your lot sends a quote.
+          </p>
+        </div>
+      </section>
+
+      <section className="sx-band" style={{ paddingTop: 24 }}>
+        <div className="sx-wrap" style={{ maxWidth: 1000 }}>
 
       {/* Step Progress Indicator */}
-      <div className="mb-8 bg-white border border-[#DFE5DE] rounded-[12px] p-3 sm:p-4">
+      <div className="mb-8 bg-white border border-[#DFE5DE] rounded-[18px] p-3 sm:p-4">
         <div className="flex items-center gap-1.5 sm:gap-2">
           {STEPS.map((label, idx) => {
             const num = idx + 1;
@@ -293,7 +301,7 @@ export const SellScrapPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Main Form Card */}
-        <div className="lg:col-span-8 bg-white border border-[#DFE5DE] rounded-[12px] p-6 space-y-6">
+        <div className="lg:col-span-8 bg-white border border-[#DFE5DE] rounded-[18px] p-6 space-y-6">
           {errorMsg && (
             <div className="p-3 rounded-[8px] bg-[#DC2626]/10 border border-[#DC2626]/30 text-[#DC2626] text-xs font-medium flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -304,16 +312,16 @@ export const SellScrapPage: React.FC = () => {
           {/* STEP 1: Material & Subcategory */}
           {step === 1 && (
             <div className="space-y-5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-heading text-lg font-bold text-[#15231B]">
-                  Step 1 — Select Scrap Material &amp; Subcategory
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <h2 className="font-heading text-[17px] font-bold text-[#15231B] leading-snug">
+                  Step 1 — Select scrap material &amp; subcategory
                 </h2>
                 <button
                   type="button"
                   onClick={addAnotherItem}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#F7F8F3] hover:bg-[#C8E876]/40 border border-[#DFE5DE] text-xs font-semibold text-[#174D39] cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[9px] bg-[#F7F8F3] hover:bg-[#C8E876]/40 border border-[#DFE5DE] text-xs font-semibold text-[#174D39] cursor-pointer shrink-0 self-start sm:self-auto"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add Another Material
+                  <Plus className="w-3.5 h-3.5" /> Add another material
                 </button>
               </div>
 
@@ -323,7 +331,7 @@ export const SellScrapPage: React.FC = () => {
                   return (
                     <div
                       key={item.id}
-                      className="p-4 rounded-[12px] bg-[#F7F8F3] border border-[#DFE5DE] space-y-3"
+                      className="p-4 rounded-[18px] bg-[#F7F8F3] border border-[#DFE5DE] space-y-3"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wider text-[#647067]">
@@ -407,7 +415,7 @@ export const SellScrapPage: React.FC = () => {
                   return (
                     <div
                       key={item.id}
-                      className="p-4 rounded-[12px] bg-[#F7F8F3] border border-[#DFE5DE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-4 rounded-[18px] bg-[#F7F8F3] border border-[#DFE5DE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div>
                         <p className="font-semibold text-sm text-[#15231B]">{item.materialName}</p>
@@ -478,7 +486,7 @@ export const SellScrapPage: React.FC = () => {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-[12px] p-8 text-center cursor-pointer transition-colors ${
+                className={`border-2 border-dashed rounded-[18px] p-8 text-center cursor-pointer transition-colors ${
                   isDragging
                     ? 'border-[#174D39] bg-[#C8E876]/15'
                     : 'border-[#DFE5DE] bg-[#F7F8F3] hover:border-[#174D39]/50'
@@ -526,7 +534,7 @@ export const SellScrapPage: React.FC = () => {
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 rounded-[12px] bg-[#F7F8F3] border border-[#DFE5DE] grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    className="p-4 rounded-[18px] bg-[#F7F8F3] border border-[#DFE5DE] grid grid-cols-1 sm:grid-cols-2 gap-3"
                   >
                     <div>
                       <label className="block text-xs font-semibold text-[#15231B] mb-1">
@@ -611,7 +619,7 @@ export const SellScrapPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPickupMode('doorstep')}
-                    className={`p-4 rounded-[12px] border text-left transition-all cursor-pointer ${
+                    className={`p-4 rounded-[18px] border text-left transition-all cursor-pointer ${
                       pickupMode === 'doorstep'
                         ? 'border-[#174D39] bg-[#F7F8F3]'
                         : 'border-[#DFE5DE] bg-white'
@@ -629,7 +637,7 @@ export const SellScrapPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPickupMode('self_delivery')}
-                    className={`p-4 rounded-[12px] border text-left transition-all cursor-pointer ${
+                    className={`p-4 rounded-[18px] border text-left transition-all cursor-pointer ${
                       pickupMode === 'self_delivery'
                         ? 'border-[#174D39] bg-[#F7F8F3]'
                         : 'border-[#DFE5DE] bg-white'
@@ -684,7 +692,7 @@ export const SellScrapPage: React.FC = () => {
                 />
               </div>
 
-              <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[12px] p-4 space-y-3 text-sm">
+              <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[18px] p-4 space-y-3 text-sm">
                 <div className="flex justify-between border-b border-[#DFE5DE] pb-2">
                   <span className="text-[#647067]">Location</span>
                   <span className="font-semibold text-[#15231B]">
@@ -748,7 +756,7 @@ export const SellScrapPage: React.FC = () => {
         </div>
 
         {/* Right Sidebar: Live Listing Summary */}
-        <aside className="lg:col-span-4 bg-white border border-[#DFE5DE] rounded-[12px] p-5 space-y-4 lg:sticky lg:top-24">
+        <aside className="lg:col-span-4 bg-white border border-[#DFE5DE] rounded-[18px] p-5 space-y-4 lg:sticky lg:top-24">
           <h3 className="font-heading font-bold text-base text-[#15231B]">Listing Summary</h3>
 
           <div className="space-y-2.5 text-sm">
@@ -786,6 +794,8 @@ export const SellScrapPage: React.FC = () => {
           </p>
         </aside>
       </div>
+        </div>
+      </section>
     </div>
   );
 };

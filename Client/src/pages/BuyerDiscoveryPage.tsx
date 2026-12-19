@@ -194,16 +194,22 @@ export const BuyerDiscoveryPage: React.FC = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="bg-[#F7F8F3]">
+      <section className="sx-band sx-band--white" style={{ paddingBottom: 20 }}>
+        <div className="sx-wrap">
       {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#15231B]">
-            Nearby Scrap Buyers in {selectedCity.short}
+          <span className="sx-eyebrow">Buyers · {selectedCity.short}</span>
+          <h1 className="sx-h1" style={{ fontSize: 'clamp(28px, 5vw, 46px)' }}>
+            Every buyer,
+            <br />
+            <span className="sx-accent">one shortlist.</span>
           </h1>
-          <p className="text-sm text-[#647067] mt-1">
-            Showing <strong>{eligibleBuyers.length}</strong> eligible buyer(s) for{' '}
-            <strong>{quantityKg} kg</strong>
+          <p className="sx-lead">
+            Showing <strong className="text-[#15231B]">{eligibleBuyers.length}</strong> eligible
+            {eligibleBuyers.length === 1 ? ' buyer' : ' buyers'} for{' '}
+            <strong className="text-[#15231B]">{quantityKg} kg</strong>
             {materialId !== 'all' ? ` of ${materialId}` : ''} within {maxRadiusKm} km.
           </p>
         </div>
@@ -255,10 +261,15 @@ export const BuyerDiscoveryPage: React.FC = () => {
         </div>
       </div>
 
+        </div>
+      </section>
+
+      <section className="sx-band" style={{ paddingTop: 24 }}>
+        <div className="sx-wrap">
       {/* Desktop Split Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Filters (Desktop) */}
-        <aside className="hidden lg:block lg:col-span-3 bg-white border border-[#DFE5DE] rounded-[12px] p-5 sticky top-24">
+        <aside className="hidden lg:block lg:col-span-3 bg-white border border-[#DFE5DE] rounded-[18px] p-5 sticky top-24">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading font-bold text-base text-[#15231B]">Filters</h2>
             <button
@@ -297,7 +308,7 @@ export const BuyerDiscoveryPage: React.FC = () => {
               />
             ))
           ) : (
-            <div className="bg-white border border-[#DFE5DE] rounded-[12px] p-8 text-center space-y-4">
+            <div className="bg-white border border-[#DFE5DE] rounded-[18px] p-8 text-center space-y-4">
               <div className="w-12 h-12 rounded-full bg-[#F7F8F3] border border-[#DFE5DE] flex items-center justify-center mx-auto text-[#647067]">
                 <SearchX className="w-6 h-6" />
               </div>
@@ -313,7 +324,7 @@ export const BuyerDiscoveryPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMaxRadiusKm(30)}
-                  className="px-4 py-2 rounded-[8px] bg-[#174D39] text-white text-xs font-semibold cursor-pointer"
+                  className="sx-btn sx-btn--primary sx-btn--sm"
                 >
                   Increase Radius to 30 km
                 </button>
@@ -336,14 +347,14 @@ export const BuyerDiscoveryPage: React.FC = () => {
             </div>
           )}
 
-          <div className="bg-[#174D39] text-white rounded-[12px] p-5 flex items-center justify-between gap-4">
+          <div className="bg-[#123E2E] text-white rounded-[18px] p-5 flex items-center justify-between gap-4">
             <div>
               <p className="font-heading font-bold text-sm">Want offers from all eligible buyers?</p>
               <p className="text-xs text-white/75">Post your scrap once and compare net payouts.</p>
             </div>
             <Link
               to={`/sell?material=${materialId === 'all' ? 'newspaper' : materialId}`}
-              className="px-4 py-2 rounded-[8px] bg-[#C8E876] text-[#15231B] text-xs font-bold shrink-0"
+              className="sx-btn sx-btn--lime sx-btn--sm shrink-0"
             >
               List Scrap
             </Link>
@@ -365,6 +376,9 @@ export const BuyerDiscoveryPage: React.FC = () => {
         </div>
       </div>
 
+        </div>
+      </section>
+
       {/* Mobile Bottom Sheet for Filters */}
       {filtersOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-end lg:hidden">
@@ -383,7 +397,7 @@ export const BuyerDiscoveryPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setFiltersOpen(false)}
-              className="w-full py-3 rounded-[8px] bg-[#174D39] text-white font-semibold text-sm"
+              className="sx-btn sx-btn--primary sx-btn--block"
             >
               Show {eligibleBuyers.length} Buyers
             </button>

@@ -69,18 +69,21 @@ export const OfferComparisonPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="bg-[#F7F8F3]">
+      <section className="sx-band sx-band--white" style={{ paddingBottom: 20 }}>
+        <div className="sx-wrap">
       {/* Header + Listing Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span className="inline-block px-2.5 py-0.5 rounded-[6px] bg-[#C8E876] text-[#15231B] text-[11px] font-bold uppercase tracking-wider mb-1.5">
-            Offer Comparison
-          </span>
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#15231B]">
-            Compare Offers for Your Scrap
+          <span className="sx-eyebrow">Offers</span>
+          <h1 className="sx-h1" style={{ fontSize: 'clamp(28px, 5vw, 46px)' }}>
+            Every quote,
+            <br />
+            <span className="sx-accent">one clear winner.</span>
           </h1>
-          <p className="text-sm text-[#647067] mt-1">
-            Select any eligible buyer based on net payout, pickup speed, rating, or distance.
+          <p className="sx-lead">
+            Sorted by what actually reaches you after pickup charges. Pick any eligible buyer on net
+            payout, distance or rating.
           </p>
         </div>
 
@@ -118,7 +121,7 @@ export const OfferComparisonPage: React.FC = () => {
       </div>
 
       {/* Listing Context & 3-Tier Price Clarity Banner */}
-      <div className="bg-white border border-[#DFE5DE] rounded-[12px] p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+      <div className="bg-white border border-[#DFE5DE] rounded-[18px] p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
         <div className="lg:col-span-5 flex items-center gap-4">
           <img
             src={activeListing.photos[0] ?? '/images/hero-scrap.jpg'}
@@ -182,7 +185,7 @@ export const OfferComparisonPage: React.FC = () => {
             return (
               <div
                 key={offer.id}
-                className={`bg-white rounded-[12px] p-5 flex flex-col justify-between gap-4 transition-all ${
+                className={`bg-white rounded-[18px] p-5 flex flex-col justify-between gap-4 transition-all ${
                   isHighestNet
                     ? 'border-2 border-[#16A34A] shadow-sm'
                     : 'border border-[#DFE5DE]'
@@ -318,7 +321,7 @@ export const OfferComparisonPage: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="bg-white border border-[#DFE5DE] rounded-[12px] p-10 text-center space-y-3">
+        <div className="bg-white border border-[#DFE5DE] rounded-[18px] p-10 text-center space-y-3">
           <Info className="w-8 h-8 text-[#174D39] mx-auto" />
           <h3 className="font-heading font-bold text-lg">Waiting for Buyer Offers</h3>
           <p className="text-sm text-[#647067]">
@@ -330,7 +333,7 @@ export const OfferComparisonPage: React.FC = () => {
       {/* Offer Detail Modal */}
       {detailOffer && (
         <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#DFE5DE] rounded-[12px] max-w-lg w-full p-6 space-y-4 shadow-xl">
+          <div className="bg-white border border-[#DFE5DE] rounded-[18px] max-w-lg w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-start justify-between border-b border-[#DFE5DE] pb-3">
               <div>
                 <h3 className="font-heading font-bold text-lg text-[#15231B]">
@@ -396,6 +399,8 @@ export const OfferComparisonPage: React.FC = () => {
           </div>
         </div>
       )}
+        </div>
+      </section>
     </div>
   );
 };

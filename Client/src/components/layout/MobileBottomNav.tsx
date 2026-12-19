@@ -22,7 +22,7 @@ export const MobileBottomNav: React.FC = () => {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#DFE5DE] px-2 py-1.5 flex items-center justify-around">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#DFE5DE] px-2 pt-2 pb-3 flex items-center justify-around">
       {items.map((item) => {
         const Icon = item.icon;
         const active =
@@ -48,7 +48,7 @@ export const MobileBottomNav: React.FC = () => {
             key={item.label}
             to={item.to}
             className={`flex flex-col items-center justify-center min-w-[56px] py-1 rounded-[8px] ${
-              active ? 'text-[#174D39] font-semibold' : 'text-[#647067]'
+              active ? 'text-[#174D39] font-semibold' : 'text-[#5C6B62]'
             }`}
           >
             <Icon className="w-5 h-5" />

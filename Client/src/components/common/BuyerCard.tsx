@@ -20,7 +20,7 @@ export const BuyerCard: React.FC<BuyerCardProps> = ({ buyer, compact = false, on
 
   return (
     <div
-      className="bg-white border border-[#DFE5DE] rounded-[12px] overflow-hidden hover:border-[#174D39]/40 hover:shadow-md transition-all flex flex-col sm:flex-row"
+      className="bg-white border border-[#DFE5DE] rounded-[18px] overflow-hidden hover:border-[#174D39]/40 hover:shadow-md transition-all flex flex-col sm:flex-row"
       onMouseEnter={() => onSelectOnMap?.(buyer)}
     >
       {/* Shop photo: 16:9 crop on phones, square on desktop */}

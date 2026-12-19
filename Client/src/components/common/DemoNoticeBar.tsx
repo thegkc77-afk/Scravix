@@ -1,15 +1,12 @@
 import React from 'react';
-import { Info } from 'lucide-react';
 
 export const DemoNoticeBar: React.FC = () => {
   return (
-    <div className="bg-[#174D39] text-white/90 text-xs py-1.5 px-4 text-center">
-      <div className="max-w-7xl mx-auto flex items-center justify-center gap-2">
-        <Info className="w-3.5 h-3.5 text-[#C8E876] shrink-0" />
-        <span>
-          <strong>Demo Marketplace:</strong> Showing illustrative Patna, Bihar scrap rates and sample local buyer profiles. No real payments are processed.
-        </span>
-      </div>
+    <div className="bg-[#0E3226] text-[#A8C3B4] text-[11.5px] leading-relaxed py-2 px-4 text-center">
+      <span>
+        <strong className="text-[#E9F1EB] font-semibold">Demo prototype.</strong> Illustrative Patna
+        rates and sample buyer profiles. No live payments.
+      </span>
     </div>
   );
 };

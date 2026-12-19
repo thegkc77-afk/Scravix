@@ -58,7 +58,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#DFE5DE]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
         {/* Left: Logo + Location Selector */}
         <div className="flex items-center gap-4">
           <Link to="/" className="shrink-0">
@@ -119,7 +119,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => handleNavClick(item.to)}
                 className={`px-3 py-2 rounded-[8px] text-sm font-medium transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-[#174D39] bg-[#F7F8F3]'
+                    ? 'text-[#174D39] bg-[#EFF4EC]'
                     : 'text-[#647067] hover:text-[#15231B] hover:bg-[#F7F8F3]'
                 }`}
               >
