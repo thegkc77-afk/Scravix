@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-primary: #174D39;
+  --color-primary-hover: #123E2E;
+  --color-secondary: #C8E876;
+  --color-secondary-hover: #B8DC5E;
+  --color-bg: #F7F8F3;
+  --color-surface: #FFFFFF;
+  --color-text-primary: #15231B;
+  --color-text-secondary: #647067;
+  --color-border: #DFE5DE;
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-error: #DC2626;
+
+  --font-heading: "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: #F7F8F3;
+    color: #15231B;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F8F3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5CC;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9FB0A1;
+}
+
+/* Leaflet custom pin overrides */
+.scravix-map-container .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1px solid #DFE5DE;
+  box-shadow: 0 8px 24px rgba(21, 35, 27, 0.08);
+  padding: 0;
+}
+
+.scravix-map-container .leaflet-popup-content {
+  margin: 0;
+}
