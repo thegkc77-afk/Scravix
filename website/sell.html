@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sell scrap — Scravix</title>
+<meta name="description" content="List your scrap once, get quotes from nearby buyers, and compare the net payment before you choose.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="notice"><b>Demo prototype.</b> Illustrative Patna rates and sample buyer profiles. No live payments.</div>
+
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="index.html">
+      <span class="logo__mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </span>
+      <span><span class="logo__name">Scravix</span><span class="logo__sub">Scrap marketplace</span></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="sell.html" class="on">Sell Scrap</a>
+      <a href="buyers.html">Find Buyers</a>
+      <a href="rates.html">Scrap Rates</a>
+      <a href="partner.html">Partner</a>
+    </nav>
+    <div class="hdr__cta">
+      <a class="btn btn--primary btn--sm" href="sell.html">Get a price</a>
+      <button class="burger" aria-label="Open menu" onclick="document.querySelector('.mmenu').classList.toggle('open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15231B" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mmenu">
+    <a href="index.html">Home</a>
+    <a href="sell.html">Sell Scrap</a>
+    <a href="buyers.html">Find Buyers</a>
+    <a href="rates.html">Scrap Rates</a>
+    <a href="partner.html">Partner</a>
+    <a class="btn btn--primary btn--block" href="sell.html">Get a price</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HERO + RATE STRIP ================= -->
+  <section class="band band--dark phero" style="padding-bottom:64px">
+    <div class="wrap">
+      <span class="eyebrow eyebrow--dot">Sell scrap</span>
+      <h1 class="h1">List it once.<br><span class="accent">Let the buyers quote.</span></h1>
+      <p class="lead">Tell us the material and a rough weight. Every buyer whose capacity fits the lot can quote, and you pick on the net payment rather than the loudest rate.</p>
+
+      <div style="margin-top:52px">
+        <p class="muted" style="margin-bottom:14px;letter-spacing:.1em;text-transform:uppercase;font-size:11px;font-weight:700">Indicative rate per kg · Patna benchmark</p>
+        <div class="rate-strip">
+          <div class="rate-chip"><div class="n">Newspaper</div><div class="v">₹14<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Cardboard</div><div class="v">₹11<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Iron</div><div class="v">₹30<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Steel</div><div class="v">₹48<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Copper</div><div class="v">₹690<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Aluminium</div><div class="v">₹148<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Brass</div><div class="v">₹460<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Plastic</div><div class="v">₹18<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">E-waste</div><div class="v">₹85<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Old Appliances</div><div class="v">₹42<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Glass</div><div class="v">₹4<small>/kg</small></div></div>
+          <div class="rate-chip"><div class="n">Other Scrap</div><div class="v">₹16<small>/kg</small></div></div>
+        </div>
+        <p class="muted" style="margin-top:6px">Indicative only. Your payment is the net offer you accept, at the weight the digital scale shows.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROCESS ================= -->
+  <section class="band band--light">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow eyebrow--dot">The process</span>
+          <h2 class="h2" style="margin-top:16px">Ten minutes to list,<br><span class="accent">a day to get quotes.</span></h2>
+        </div>
+        <p>Nothing leaves your gate until you accept one of the offers.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step__n">1</div>
+          <h3>Tell us what you have</h3>
+          <p>Material, subcategory, estimated weight, photos of the lot, and whether the buyer collects or you drop it at the shop.</p>
+        </div>
+        <div class="step">
+          <div class="step__n">2</div>
+          <h3>Buyers quote</h3>
+          <p>Each offer carries a rate, a pickup charge and a pickup window. The app computes the net payment and marks the highest one.</p>
+        </div>
+        <div class="step">
+          <div class="step__n">3</div>
+          <h3>Weigh and settle</h3>
+          <p>The buyer arrives in the agreed slot, weighs the lot in front of you, and pays you directly for the weight on the scale.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHAT WE DON'T TAKE ================= -->
+  <section class="band band--tight band--alt">
+    <div class="wrap">
+      <div class="callout callout--light">
+        <h3>What we do not take</h3>
+        <p>We do not take hazardous, chemical, medical or wet waste, and nothing that needs a licensed disposal permit. E-waste goes only to registered recyclers, and a buyer can decline a lot after inspection if it does not match the listing.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= START ================= -->
+  <section class="band band--dark">
+    <div class="wrap">
+      <div class="trust-grid">
+        <div>
+          <span class="eyebrow eyebrow--dot">Start a listing</span>
+          <h2 class="h2" style="margin-top:16px;margin-bottom:16px">What are you<br><span class="accent">selling today?</span></h2>
+          <p class="lead">Three fields is enough to see who is eligible and what the benchmark value of the lot looks like.</p>
+        </div>
+        <div>
+          <form class="form" onsubmit="return false">
+            <div class="field">
+              <label for="material">Scrap material</label>
+              <select id="material">
+                <option>Newspaper (रद्दी अखबार) — ₹14/kg</option>
+                <option>Cardboard (गत्ता / कार्टन) — ₹11/kg</option>
+                <option>Iron (लोहा) — ₹30/kg</option>
+                <option>Steel (स्टील) — ₹48/kg</option>
+                <option>Copper (तांबा) — ₹690/kg</option>
+                <option>Aluminium (एल्युमीनियम) — ₹148/kg</option>
+                <option>Brass (पीतल) — ₹460/kg</option>
+                <option>Plastic (प्लास्टिक) — ₹18/kg</option>
+                <option>E-waste (ई-कचरा) — ₹85/kg</option>
+                <option>Old Appliances (पुराने उपकरण) — ₹42/kg</option>
+                <option>Glass (कांच / बोतल) — ₹4/kg</option>
+                <option>Other Scrap (अन्य कबाड़) — ₹16/kg</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qty">Estimated quantity</label>
+              <input id="qty" type="text" value="25" placeholder="e.g. 25">
+            </div>
+            <div class="field">
+              <label for="pin">PIN code</label>
+              <input id="pin" type="text" value="800001" placeholder="800001">
+            </div>
+            <a class="btn btn--lime btn--block" href="https://client-44xb.vercel.app/" style="margin-top:6px">Continue in the app</a>
+            <p class="muted" style="font-size:12px;margin-top:2px">This prototype form does not submit. The listing flow lives in the app.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="band band--tight band--light">
+    <div class="wrap cta-band">
+      <div>
+        <h2 class="h2" style="max-width:20ch">Not sure who is nearby?<br><span class="accent">Look before you list.</span></h2>
+        <p class="lead" style="margin-top:12px">Five sample buyers, their materials and their capacity.</p>
+      </div>
+      <a class="btn btn--primary" href="buyers.html">See nearby buyers</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__grid">
+      <div>
+        <a class="logo" href="index.html" style="margin-bottom:14px">
+          <span class="logo__mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          </span>
+          <span><span class="logo__name">Scravix</span><span class="logo__sub">Scrap marketplace</span></span>
+        </a>
+        <p style="max-width:34ch;font-size:13.5px">A hyperlocal scrap marketplace for Patna: one listing, several buyers, the net payment in plain sight.</p>
+      </div>
+      <div>
+        <h4>Marketplace</h4>
+        <a href="sell.html">Sell scrap</a>
+        <a href="buyers.html">Find buyers</a>
+        <a href="rates.html">Scrap rates</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="partner.html">Become a partner</a>
+        <a href="partner.html">How it works</a>
+        <a href="index.html">Home</a>
+      </div>
+      <div>
+        <h4>Prototype</h4>
+        <a href="https://client-44xb.vercel.app/">Open the app</a>
+        <span style="display:block;font-size:12.5px;padding:5px 0;color:#7E9A8B">Demo data only</span>
+      </div>
+    </div>
+    <div class="ftr__bot">
+      <span>© 2026 Scravix. Demo prototype, built with sample Patna data.</span>
+      <span>Rates are indicative. Buyers and reviews shown are sample entries.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
