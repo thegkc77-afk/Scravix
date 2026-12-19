@@ -73,7 +73,7 @@ export const HomePage: React.FC = () => {
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[8px] bg-[#F7F8F3] border border-[#DFE5DE] text-xs font-semibold text-[#174D39]">
                 <MapPin className="w-3.5 h-3.5" />
-                <span>Live in {selectedCity.name} • Verified Local Buyers</span>
+                <span>{selectedCity.name} • Indicative scrap rates</span>
               </div>
 
               <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#15231B] leading-[1.15]">
@@ -108,7 +108,7 @@ export const HomePage: React.FC = () => {
                   <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Compare multiple offers
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Instant UPI / cash payout
+                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Payment settled at pickup
                 </span>
               </div>
             </motion.div>

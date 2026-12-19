@@ -84,15 +84,15 @@ export const OfferComparisonPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div>
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <div className="w-full sm:w-auto min-w-0">
             <label className="block text-[11px] font-semibold text-[#647067] mb-1">
               Active Listing
             </label>
             <select
               value={activeListing.id}
               onChange={(e) => setSelectedListingId(e.target.value)}
-              className="px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm font-medium text-[#15231B]"
+              className="w-full sm:w-auto sm:max-w-[280px] px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm font-medium text-[#15231B] truncate"
             >
               {listings.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -102,12 +102,12 @@ export const OfferComparisonPage: React.FC = () => {
             </select>
           </div>
 
-          <div>
+          <div className="w-full sm:w-auto min-w-0">
             <label className="block text-[11px] font-semibold text-[#647067] mb-1">Sort By</label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm font-medium text-[#15231B]"
+              className="w-full sm:w-auto px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm font-medium text-[#15231B]"
             >
               <option value="net">Highest Est. Net Payment</option>
               <option value="distance">Nearest Buyer</option>

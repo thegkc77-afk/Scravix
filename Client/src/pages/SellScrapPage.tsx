@@ -242,41 +242,53 @@ export const SellScrapPage: React.FC = () => {
       </div>
 
       {/* Step Progress Indicator */}
-      <div className="mb-8 bg-white border border-[#DFE5DE] rounded-[12px] p-4">
-        <div className="flex items-center justify-between gap-2 overflow-x-auto">
+      <div className="mb-8 bg-white border border-[#DFE5DE] rounded-[12px] p-3 sm:p-4">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {STEPS.map((label, idx) => {
             const num = idx + 1;
             const active = num === step;
             const done = num < step;
             return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => num < step && setStep(num)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-xs font-semibold shrink-0 transition-colors ${
-                  active
-                    ? 'bg-[#174D39] text-white'
-                    : done
-                    ? 'bg-[#C8E876]/40 text-[#15231B] cursor-pointer'
-                    : 'text-[#647067]'
-                }`}
-              >
-                <span
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+              <React.Fragment key={label}>
+                <button
+                  type="button"
+                  onClick={() => num < step && setStep(num)}
+                  aria-current={active ? 'step' : undefined}
+                  aria-label={`Step ${num} of ${STEPS.length}: ${label}`}
+                  className={`flex items-center gap-2 shrink-0 rounded-[8px] px-1.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-[#C8E876] text-[#15231B]'
-                      : done
                       ? 'bg-[#174D39] text-white'
-                      : 'bg-[#F7F8F3] border border-[#DFE5DE]'
+                      : done
+                      ? 'text-[#15231B] cursor-pointer hover:bg-[#F7F8F3]'
+                      : 'text-[#647067]'
                   }`}
                 >
-                  {done ? '✓' : num}
-                </span>
-                <span>{label}</span>
-              </button>
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
+                      active
+                        ? 'bg-[#C8E876] text-[#15231B]'
+                        : done
+                        ? 'bg-[#174D39] text-white'
+                        : 'bg-[#F7F8F3] border border-[#DFE5DE]'
+                    }`}
+                  >
+                    {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : num}
+                  </span>
+                  <span className="hidden lg:inline whitespace-nowrap">{label}</span>
+                </button>
+                {idx < STEPS.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className={`h-px flex-1 min-w-2 ${done ? 'bg-[#174D39]' : 'bg-[#DFE5DE]'}`}
+                  />
+                )}
+              </React.Fragment>
             );
           })}
         </div>
+        <p className="lg:hidden mt-2 text-center text-[11px] font-semibold text-[#647067]">
+          Step {step} of {STEPS.length} · {STEPS[step - 1]}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -705,7 +717,7 @@ export const SellScrapPage: React.FC = () => {
           )}
 
           {/* Footer Navigation Buttons */}
-          <div className="pt-4 border-t border-[#DFE5DE] flex items-center justify-between">
+          <div className="pt-4 border-t border-[#DFE5DE] flex items-center justify-between gap-3 sticky bottom-14 z-20 bg-white -mx-6 px-6 pb-3 shadow-[0_-10px_18px_-16px_rgba(21,35,27,0.45)] sm:static sm:mx-0 sm:px-0 sm:pb-0 sm:shadow-none">
             <button
               type="button"
               disabled={step === 1}

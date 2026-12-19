@@ -111,8 +111,33 @@ export const DealerDashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Sidebar */}
-        <aside className="lg:col-span-3 bg-white border border-[#DFE5DE] rounded-[12px] p-3 space-y-1">
+        {/* Mobile tab bar */}
+        <div className="lg:hidden -mx-4 px-4 overflow-x-auto">
+          <div className="flex items-center gap-1.5 w-max">
+            {sidebarItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#174D39] text-white'
+                      : 'bg-white border border-[#DFE5DE] text-[#647067]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Sidebar (desktop) */}
+        <aside className="hidden lg:block lg:col-span-3 bg-white border border-[#DFE5DE] rounded-[12px] p-3 space-y-1">
           <div className="px-3 py-2.5 border-b border-[#DFE5DE] mb-2">
             <p className="font-heading font-bold text-sm text-[#15231B] truncate">
               {dealer.businessName}
@@ -181,7 +206,7 @@ export const DealerDashboardPage: React.FC = () => {
                       <XAxis dataKey="material" tick={{ fontSize: 12, fill: '#647067' }} />
                       <YAxis tick={{ fontSize: 12, fill: '#647067' }} />
                       <Tooltip />
-                      <Bar dataKey="kg" fill="#174D39" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="kg" fill="#174D39" radius={[6, 6, 0, 0]} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
