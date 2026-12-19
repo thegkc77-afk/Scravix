@@ -1,6 +1,5 @@
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
 import { MarketplaceProvider } from './context/MarketplaceContext';
-import { DemoNoticeBar } from './components/common/DemoNoticeBar';
 import { Navbar } from './components/layout/Navbar';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { HomePage } from './pages/HomePage';
@@ -19,7 +18,6 @@ export function App() {
     <MarketplaceProvider>
       <BrowserRouter>
         <div className="min-h-screen flex flex-col bg-[#F7F8F3] text-[#15231B]">
-          <DemoNoticeBar />
           <Navbar />
           <main className="flex-1 pb-24 md:pb-0">
             <Routes>
