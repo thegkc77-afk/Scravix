@@ -1,10 +1,16 @@
+import fs from 'node:fs';
 import multer from 'multer';
 import path from 'node:path';
 import { ApiError } from '../utils/ApiError.js';
 
+const uploadDir = path.resolve('uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    cb(null, path.resolve('uploads'));
+    cb(null, uploadDir);
   },
   filename: (_req, file, cb) => {
     const safeExt = path.extname(file.originalname).toLowerCase();

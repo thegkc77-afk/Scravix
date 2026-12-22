@@ -37,6 +37,9 @@ import { sanitizeObject } from './utils/sanitize.js';
 export const createApp = () => {
   const app = express();
 
+  // Required behind Render / reverse proxies for express-rate-limit & req.ip
+  app.set('trust proxy', 1);
+
   app.use(helmet());
   app.use(
     cors({
@@ -58,6 +61,14 @@ export const createApp = () => {
 
   app.use('/uploads', express.static(path.resolve('uploads')));
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: 'Scravix API is running',
+      data: { health: '/api/v1/health', docs: '/api-docs' },
+    });
+  });
 
   app.get('/api/v1/health', (_req, res) => {
     res.status(200).json({

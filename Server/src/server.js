@@ -5,6 +5,11 @@ import { env } from './config/env.js';
 import { initSocketIO } from './sockets/socketManager.js';
 
 const start = async () => {
+  if (env.NODE_ENV === 'production' && env.MONGODB_URI.includes('127.0.0.1')) {
+    throw new Error(
+      'MONGODB_URI is not configured for production. Set your MongoDB Atlas connection string in Render Environment Variables.'
+    );
+  }
   await connectDB();
   const app = createApp();
   const server = http.createServer(app);
