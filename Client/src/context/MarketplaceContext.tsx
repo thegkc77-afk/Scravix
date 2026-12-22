@@ -114,7 +114,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       listingId: targetOffer.listingId,
       offerId: targetOffer.id,
       customerId: listing?.customerId ?? 'cust-1',
-      customerName: listing?.customerName ?? 'Amitabh Kumar',
+      customerName: listing?.customerName ?? 'Demo Seller',
       buyerId: targetOffer.buyerId,
       buyerName: targetOffer.buyerName,
       buyerType: targetOffer.buyerType,
@@ -167,8 +167,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       buyerName: buyer.businessName,
       buyerPhoto: buyer.photos[0] ?? '/images/dealer-shop-1.jpg',
       buyerType: buyer.buyerType,
-      verified: buyer.verified,
-      rating: buyer.rating,
+      verificationStatus: buyer.verificationStatus,
       distanceKm: buyer.distanceKm,
       offeredRatePerKg: params.offeredRatePerKg,
       estimatedWeightKg: listing.totalEstimatedWeightKg,
@@ -212,7 +211,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
             {
               id: `TXN-${Math.floor(9100 + Math.random() * 899)}`,
               orderId: order.id,
-              date: '19 Dec 2026',
+              date: 'Session Completed',
               counterpartyName: order.buyerName,
               materialSummary: order.materialSummary,
               weightKg: order.verifiedWeightKg ?? order.estimatedWeightKg,
@@ -239,7 +238,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const toggleBuyerVerification = (buyerId: string) => {
     setBuyers((prev) =>
-      prev.map((b) => (b.id === buyerId ? { ...b, verified: !b.verified } : b))
+      prev.map((b) =>
+        b.id === buyerId
+          ? {
+              ...b,
+              verificationStatus:
+                b.verificationStatus === 'Verified' ? 'Pending Review' : 'Verified',
+            }
+          : b
+      )
     );
   };
 
@@ -247,24 +254,24 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setBuyers((prev) =>
       prev.map((b) => {
         if (b.id !== buyerId) return b;
-        const exists = b.rates.some((r) => r.materialId === materialId);
+        const exists = b.sampleRates.some((r) => r.materialId === materialId);
         const updatedRates = exists
-          ? b.rates.map((r) =>
+          ? b.sampleRates.map((r) =>
               r.materialId === materialId
-                ? { ...r, ratePerKg: newRate, updatedAt: 'Just now' }
+                ? { ...r, ratePerKg: newRate, note: 'Updated in session' }
                 : r
             )
           : [
-              ...b.rates,
+              ...b.sampleRates,
               {
                 materialId,
                 materialName:
                   materials.find((m) => m.id === materialId)?.name ?? materialId,
                 ratePerKg: newRate,
-                updatedAt: 'Just now',
+                note: 'Updated in session',
               },
             ];
-        return { ...b, rates: updatedRates };
+        return { ...b, sampleRates: updatedRates };
       })
     );
   };

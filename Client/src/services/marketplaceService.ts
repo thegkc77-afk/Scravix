@@ -22,8 +22,8 @@ import type {
 
 /**
  * Frontend service abstraction for Scravix.
- * Currently backed by realistic Patna, Bihar demo data; structured so each
- * method maps 1:1 to future Express.js / MongoDB REST endpoints.
+ * Backed by illustrative demo data; structured so each method maps 1:1
+ * to future Express.js / MongoDB REST endpoints.
  */
 export const marketplaceService = {
   getMaterials(): MaterialCategory[] {
@@ -76,9 +76,7 @@ export const marketplaceService = {
     quantityKg?: number;
     maxDistanceKm?: number;
     buyerType?: string;
-    verifiedOnly?: boolean;
     doorstepOnly?: boolean;
-    minRating?: number;
   }): BuyerProfile[] {
     const {
       buyers,
@@ -86,9 +84,7 @@ export const marketplaceService = {
       quantityKg,
       maxDistanceKm,
       buyerType = 'all',
-      verifiedOnly = false,
       doorstepOnly = false,
-      minRating = 0,
     } = params;
 
     return buyers.filter((b) => {
@@ -98,9 +94,7 @@ export const marketplaceService = {
       }
       if (maxDistanceKm !== undefined && b.distanceKm > maxDistanceKm) return false;
       if (buyerType !== 'all' && b.buyerType !== buyerType) return false;
-      if (verifiedOnly && !b.verified) return false;
       if (doorstepOnly && !b.pickupAvailable) return false;
-      if (b.rating < minRating) return false;
       return true;
     });
   },
@@ -124,9 +118,8 @@ export const marketplaceService = {
           ? refValue / listing.totalEstimatedWeightKg
           : 20;
 
-      // Slight realistic variance per buyer type
       const multiplier =
-        buyer.buyerType === 'Wholesale Dealer'
+        buyer.buyerType === 'Bulk Dealer'
           ? 1.09
           : buyer.buyerType === 'Scrap Shop'
           ? 1.04
@@ -150,9 +143,9 @@ export const marketplaceService = {
         pickupCharge
       );
 
-      const matRate = buyer.rates.find((r) => r.materialId === primaryMaterialId);
+      const matRate = buyer.sampleRates.find((r) => r.materialId === primaryMaterialId);
       const noteDetail = matRate
-        ? `Includes ${matRate.materialName} at ₹${matRate.ratePerKg}/kg. `
+        ? `Sample quote includes ${matRate.materialName} at ₹${matRate.ratePerKg}/kg. `
         : '';
 
       return {
@@ -162,8 +155,7 @@ export const marketplaceService = {
         buyerName: buyer.businessName,
         buyerPhoto: buyer.photos[0] ?? '/images/dealer-shop-1.jpg',
         buyerType: buyer.buyerType,
-        verified: buyer.verified,
-        rating: buyer.rating,
+        verificationStatus: buyer.verificationStatus,
         distanceKm: buyer.distanceKm,
         offeredRatePerKg,
         estimatedWeightKg: listing.totalEstimatedWeightKg,
@@ -195,7 +187,7 @@ export const marketplaceService = {
     return stages.map((s, idx) => ({
       ...s,
       completed: idx <= activeIndex,
-      timestamp: idx <= activeIndex ? '19 Dec, Today' : undefined,
+      timestamp: idx <= activeIndex ? 'Session Activity' : undefined,
     }));
   },
 };

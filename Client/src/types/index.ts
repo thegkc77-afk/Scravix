@@ -17,42 +17,30 @@ export interface MaterialCategory {
   name: string;
   hindiName: string;
   subcategories: string[];
+  /** Illustrative sample reference only — not a live market quote */
   indicativeRatePerKg: number;
   rateRange: [number, number];
   unit: 'kg' | 'piece';
   image: string;
   description: string;
-  lastUpdated: string;
-  city: string;
   isPopular?: boolean;
 }
 
-export type BuyerType = 'Kabadiwala' | 'Scrap Shop' | 'Wholesale Dealer' | 'Recycler';
+export type BuyerType = 'Local Collector' | 'Scrap Shop' | 'Bulk Dealer' | 'Recycler';
 
 export interface BuyerRateItem {
   materialId: MaterialId;
   materialName: string;
   ratePerKg: number;
-  updatedAt: string;
-}
-
-export interface BuyerReview {
-  id: string;
-  customerName: string;
-  locality: string;
-  rating: number;
-  comment: string;
-  date: string;
-  materialSold: string;
+  note: string;
 }
 
 export interface BuyerProfile {
   id: string;
   businessName: string;
   buyerType: BuyerType;
-  verified: boolean;
-  rating: number;
-  reviewCount: number;
+  /** Sample profiles are never falsely marked as verified real businesses */
+  verificationStatus: 'Sample Profile' | 'Pending Review' | 'Verified';
   distanceKm: number;
   coordinates: [number, number];
   locality: string;
@@ -68,10 +56,8 @@ export interface BuyerProfile {
   pickupChargeBase: number;
   freePickupAboveKg: number;
   businessHours: string;
-  responseTime: string;
   about: string;
-  rates: BuyerRateItem[];
-  reviews: BuyerReview[];
+  sampleRates: BuyerRateItem[];
   isDemo: boolean;
 }
 
@@ -114,8 +100,7 @@ export interface Offer {
   buyerName: string;
   buyerPhoto: string;
   buyerType: BuyerType;
-  verified: boolean;
-  rating: number;
+  verificationStatus: BuyerProfile['verificationStatus'];
   distanceKm: number;
   offeredRatePerKg: number;
   estimatedWeightKg: number;
@@ -212,6 +197,5 @@ export interface AuthUser {
   city: string;
   locality: string;
   pincode: string;
-  verified: boolean;
   dealerId?: string;
 }

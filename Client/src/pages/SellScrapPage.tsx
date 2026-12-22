@@ -1,13 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import L from 'leaflet';
 import {
   CheckCircle2,
   Plus,
   Trash2,
   Upload,
   MapPin,
-  Truck,
-  Store,
   ArrowLeft,
   ArrowRight,
   AlertCircle,
@@ -17,13 +16,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import type { MaterialId, ScrapItem, ScrapListing } from '../types';
 import { marketplaceService } from '../services/marketplaceService';
 
-const STEPS = [
-  'Material & Subcategory',
-  'Quantity & Unit',
-  'Photos & Condition',
-  'Location & Pickup',
-  'Review & Submit',
-];
+const STEPS = ['Material', 'Scrap Details', 'Location', 'Review'];
 
 export const SellScrapPage: React.FC = () => {
   const { materials, selectedCity, currentUser, createListing } = useMarketplace();
@@ -33,7 +26,6 @@ export const SellScrapPage: React.FC = () => {
   const [step, setStep] = useState(1);
   const [submittedListing, setSubmittedListing] = useState<ScrapListing | null>(null);
 
-  // Multi-item list
   const initialMat = materials.find((m) => m.id === initialMatParam) ?? materials[0];
   const [items, setItems] = useState<ScrapItem[]>([
     {
@@ -42,24 +34,56 @@ export const SellScrapPage: React.FC = () => {
       materialName: initialMat.name,
       subcategory: initialMat.subcategories[0],
       estimatedWeightKg: 15,
-      unit: initialMat.unit,
+      unit: 'kg',
       condition: 'Clean & Sorted',
       notes: '',
     },
   ]);
 
-  // Step 3: Photos & Condition
+  // Step 2: Details & Photos
   const [photos, setPhotos] = useState<string[]>([initialMat.image]);
+  const [description, setDescription] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Step 4: Location & Pickup
-  const [locality, setLocality] = useState(selectedCity.short);
+  // Step 3: Location & Map Picker
+  const [pickupAddress, setPickupAddress] = useState(selectedCity.short);
   const [pincode, setPincode] = useState(selectedCity.pincode);
-  const [pickupMode, setPickupMode] = useState<'doorstep' | 'self_delivery'>('doorstep');
-  const [preferredSlot, setPreferredSlot] = useState('Tomorrow, 10:00 AM – 1:00 PM');
-  const [listingTitle, setListingTitle] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [specialInstructions, setSpecialInstructions] = useState('');
+  const [pickupCoords, setPickupCoords] = useState<[number, number]>([
+    selectedCity.lat,
+    selectedCity.lng,
+  ]);
+  const [termsAccepted, setTermsAccepted] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const leafletMapRef = useRef<L.Map | null>(null);
+  const markerRef = useRef<L.Marker | null>(null);
+
+  useEffect(() => {
+    if (step !== 3 || !mapRef.current || leafletMapRef.current) return;
+    const map = L.map(mapRef.current, { center: pickupCoords, zoom: 13 });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map);
+    const marker = L.marker(pickupCoords).addTo(map);
+    map.on('click', (e: L.LeafletMouseEvent) => {
+      const coords: [number, number] = [e.latlng.lat, e.latlng.lng];
+      marker.setLatLng(coords);
+      setPickupCoords(coords);
+    });
+    leafletMapRef.current = map;
+    markerRef.current = marker;
+
+    return () => {
+      map.remove();
+      leafletMapRef.current = null;
+      markerRef.current = null;
+    };
+  }, [step]);
 
   const totalWeightKg = useMemo(
     () => items.reduce((sum, i) => sum + (Number(i.estimatedWeightKg) || 0), 0),
@@ -81,7 +105,6 @@ export const SellScrapPage: React.FC = () => {
           if (mat) {
             next.materialName = mat.name;
             next.subcategory = mat.subcategories[0];
-            next.unit = mat.unit;
           }
         }
         return next;
@@ -90,7 +113,8 @@ export const SellScrapPage: React.FC = () => {
   };
 
   const addAnotherItem = () => {
-    const fallbackMat = materials.find((m) => !items.some((i) => i.materialId === m.id)) ?? materials[0];
+    const fallbackMat =
+      materials.find((m) => !items.some((i) => i.materialId === m.id)) ?? materials[0];
     setItems((prev) => [
       ...prev,
       {
@@ -99,7 +123,7 @@ export const SellScrapPage: React.FC = () => {
         materialName: fallbackMat.name,
         subcategory: fallbackMat.subcategories[0],
         estimatedWeightKg: 10,
-        unit: fallbackMat.unit,
+        unit: 'kg',
         condition: 'Clean & Sorted',
       },
     ]);
@@ -127,44 +151,45 @@ export const SellScrapPage: React.FC = () => {
   const validateStep = (): boolean => {
     setErrorMsg('');
     if (step === 2) {
-      const invalid = items.some((i) => !i.estimatedWeightKg || i.estimatedWeightKg <= 0);
-      if (invalid) {
-        setErrorMsg('Please enter a valid quantity greater than 0 kg for each material.');
+      if (totalWeightKg < 1 || totalWeightKg > 500) {
+        setErrorMsg('Total estimated weight must be between 1 kg and 500 kg.');
         return false;
       }
     }
-    if (step === 4) {
-      if (!locality.trim() || !/^\d{6}$/.test(pincode.trim())) {
-        setErrorMsg('Please enter a valid locality and 6-digit Indian PIN code (e.g. 800020).');
+    if (step === 3) {
+      if (!pickupAddress.trim() || !/^\d{6}$/.test(pincode.trim())) {
+        setErrorMsg('Please enter a valid pickup address and 6-digit PIN code.');
         return false;
       }
+    }
+    if (step === 4 && !termsAccepted) {
+      setErrorMsg('Please confirm the terms before submitting your scrap request.');
+      return false;
     }
     return true;
   };
 
   const handleNext = () => {
     if (!validateStep()) return;
-    setStep((s) => Math.min(5, s + 1));
+    setStep((s) => Math.min(4, s + 1));
   };
 
   const handleSubmit = () => {
     if (!validateStep()) return;
-    const autoTitle =
-      listingTitle.trim() ||
-      `${items.map((i) => i.materialName).slice(0, 2).join(' & ')} (${totalWeightKg} kg)`;
+    const autoTitle = `${items.map((i) => i.materialName).slice(0, 2).join(' & ')} (${totalWeightKg} kg)`;
 
     const created = createListing({
       customerId: currentUser?.id ?? 'cust-1',
-      customerName: currentUser?.name ?? 'Guest Seller',
+      customerName: currentUser?.name ?? 'Demo Seller',
       title: autoTitle,
       items,
       totalEstimatedWeightKg: totalWeightKg,
       photos: photos.length > 0 ? photos : ['/images/hero-scrap.jpg'],
-      locality: locality.trim(),
+      locality: landmark ? `${pickupAddress} (Near ${landmark})` : pickupAddress,
       city: selectedCity.short,
       pincode: pincode.trim(),
-      pickupMode,
-      preferredSlot,
+      pickupMode: 'doorstep',
+      preferredSlot: preferredDate || 'Tomorrow, 10:00 AM – 1:00 PM',
     });
 
     setSubmittedListing(created);
@@ -172,57 +197,36 @@ export const SellScrapPage: React.FC = () => {
 
   if (submittedListing) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="bg-white border border-[#DFE5DE] rounded-[18px] p-8 text-center space-y-5 shadow-xs">
-          <div className="w-14 h-14 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-8 h-8" />
+      <div className="scravix-container py-14 max-w-3xl">
+        <div className="bg-white border border-[#E2E8F0] rounded-[16px] p-8 text-center space-y-6 shadow-xs">
+          <div className="w-16 h-16 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-9 h-9" />
           </div>
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-[8px] bg-[#C8E876] text-[#15231B] text-xs font-bold">
-              Listing ID: {submittedListing.id}
+            <span className="inline-block px-3 py-1 rounded-[12px] bg-[#DCFCE7] text-[#14532D] text-xs font-bold">
+              Request ID: {submittedListing.id}
             </span>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#15231B]">
-              Scrap Listing Published!
+            <h1 className="text-3xl font-bold text-[#111827]">
+              Your scrap request has been submitted.
             </h1>
-            <p className="text-sm text-[#647067] max-w-lg mx-auto">
-              Nearby eligible buyers in {submittedListing.locality} ({submittedListing.pincode}) have received your request and generated competitive demo offers for comparison.
+            <p className="text-base text-[#64748B] max-w-lg mx-auto">
+              Eligible dealers near {submittedListing.locality} ({submittedListing.pincode}) have generated offers for you to compare.
             </p>
-          </div>
-
-          <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[18px] p-4 text-left grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-            <div>
-              <span className="text-[#647067] block">Materials</span>
-              <strong className="text-[#15231B]">{submittedListing.items.length} item(s)</strong>
-            </div>
-            <div>
-              <span className="text-[#647067] block">Est. Weight</span>
-              <strong className="text-[#15231B]">{submittedListing.totalEstimatedWeightKg} kg</strong>
-            </div>
-            <div>
-              <span className="text-[#647067] block">Reference Value</span>
-              <strong className="text-[#174D39]">~₹{submittedListing.referenceEstimateValue}</strong>
-            </div>
-            <div>
-              <span className="text-[#647067] block">Collection</span>
-              <strong className="text-[#15231B] capitalize">
-                {submittedListing.pickupMode === 'doorstep' ? 'Doorstep Pickup' : 'Self-Delivery'}
-              </strong>
-            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               to={`/offers?listing=${submittedListing.id}`}
-              className="w-full sm:w-auto px-6 py-3 rounded-[8px] bg-[#174D39] hover:bg-[#123E2E] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full sm:w-auto px-6 py-3 rounded-[12px] bg-[#16A34A] hover:bg-[#14532D] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
             >
-              <Sparkles className="w-4 h-4 text-[#C8E876]" />
-              Compare Buyer Offers Now
+              <Sparkles className="w-4 h-4" />
+              View Dealer Offers
             </Link>
             <Link
               to="/dashboard"
-              className="w-full sm:w-auto px-6 py-3 rounded-[8px] border border-[#DFE5DE] bg-white hover:bg-[#F7F8F3] text-[#15231B] font-semibold text-sm"
+              className="w-full sm:w-auto px-6 py-3 rounded-[12px] border border-[#E2E8F0] bg-white hover:bg-[#F8FAF9] text-[#111827] font-semibold text-sm"
             >
-              Go to My Listings
+              Go to Dashboard
             </Link>
           </div>
         </div>
@@ -231,97 +235,76 @@ export const SellScrapPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#F7F8F3]">
-      <section className="sx-band sx-band--white" style={{ paddingBottom: 24 }}>
-        <div className="sx-wrap">
-          <span className="sx-eyebrow">New listing</span>
-          <h1 className="sx-h1" style={{ fontSize: 'clamp(28px, 5vw, 46px)' }}>
-            What are you
-            <br />
-            <span className="sx-accent">selling today?</span>
-          </h1>
-          <p className="sx-lead">
-            Add one or several materials and every buyer whose capacity fits your lot sends a quote.
-          </p>
-        </div>
-      </section>
+    <div className="scravix-container py-10">
+      <div className="mb-6">
+        <h1 className="text-[32px] sm:text-[42px] font-extrabold text-[#111827] leading-tight">
+          Tell Us About Your Scrap
+        </h1>
+        <p className="text-base text-[#64748B] mt-1">
+          Complete 4 simple steps to receive comparable offers from nearby dealers.
+        </p>
+      </div>
 
-      <section className="sx-band" style={{ paddingTop: 24 }}>
-        <div className="sx-wrap" style={{ maxWidth: 1000 }}>
-
-      {/* Step Progress Indicator */}
-      <div className="mb-8 bg-white border border-[#DFE5DE] rounded-[18px] p-3 sm:p-4">
-        <div className="flex items-center gap-1.5 sm:gap-2">
+      {/* 4-Step Progress Indicator */}
+      <div className="mb-8 bg-white border border-[#E2E8F0] rounded-[16px] p-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {STEPS.map((label, idx) => {
             const num = idx + 1;
             const active = num === step;
             const done = num < step;
             return (
-              <React.Fragment key={label}>
-                <button
-                  type="button"
-                  onClick={() => num < step && setStep(num)}
-                  aria-current={active ? 'step' : undefined}
-                  aria-label={`Step ${num} of ${STEPS.length}: ${label}`}
-                  className={`flex items-center gap-2 shrink-0 rounded-[8px] px-1.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors ${
+              <button
+                key={label}
+                type="button"
+                onClick={() => num < step && setStep(num)}
+                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-[12px] text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-[#16A34A] text-white'
+                    : done
+                    ? 'bg-[#DCFCE7] text-[#14532D] cursor-pointer'
+                    : 'text-[#64748B] bg-[#F8FAF9]'
+                }`}
+              >
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
                     active
-                      ? 'bg-[#174D39] text-white'
+                      ? 'bg-white text-[#14532D]'
                       : done
-                      ? 'text-[#15231B] cursor-pointer hover:bg-[#F7F8F3]'
-                      : 'text-[#647067]'
+                      ? 'bg-[#16A34A] text-white'
+                      : 'bg-white border border-[#E2E8F0]'
                   }`}
                 >
-                  <span
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
-                      active
-                        ? 'bg-[#C8E876] text-[#15231B]'
-                        : done
-                        ? 'bg-[#174D39] text-white'
-                        : 'bg-[#F7F8F3] border border-[#DFE5DE]'
-                    }`}
-                  >
-                    {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : num}
-                  </span>
-                  <span className="hidden lg:inline whitespace-nowrap">{label}</span>
-                </button>
-                {idx < STEPS.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className={`h-px flex-1 min-w-2 ${done ? 'bg-[#174D39]' : 'bg-[#DFE5DE]'}`}
-                  />
-                )}
-              </React.Fragment>
+                  {done ? '✓' : num}
+                </span>
+                <span className="truncate">{label}</span>
+              </button>
             );
           })}
         </div>
-        <p className="lg:hidden mt-2 text-center text-[11px] font-semibold text-[#647067]">
-          Step {step} of {STEPS.length} · {STEPS[step - 1]}
-        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Main Form Card */}
-        <div className="lg:col-span-8 bg-white border border-[#DFE5DE] rounded-[18px] p-6 space-y-6">
+        <div className="lg:col-span-8 bg-white border border-[#E2E8F0] rounded-[16px] p-6 space-y-6">
           {errorMsg && (
-            <div className="p-3 rounded-[8px] bg-[#DC2626]/10 border border-[#DC2626]/30 text-[#DC2626] text-xs font-medium flex items-center gap-2">
+            <div className="p-3.5 rounded-[12px] bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          {/* STEP 1: Material & Subcategory */}
+          {/* STEP 1 — Material */}
           {step === 1 && (
             <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <h2 className="font-heading text-[17px] font-bold text-[#15231B] leading-snug">
-                  Step 1 — Select scrap material &amp; subcategory
+              <div className="flex items-center justify-between">
+                <h2 className="text-[20px] font-bold text-[#111827]">
+                  Step 1 — Select Scrap Material
                 </h2>
                 <button
                   type="button"
                   onClick={addAnotherItem}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[9px] bg-[#F7F8F3] hover:bg-[#C8E876]/40 border border-[#DFE5DE] text-xs font-semibold text-[#174D39] cursor-pointer shrink-0 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-[#DCFCE7] text-xs font-semibold text-[#14532D] cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add another material
+                  <Plus className="w-3.5 h-3.5" /> Add Multiple Materials
                 </button>
               </div>
 
@@ -331,57 +314,63 @@ export const SellScrapPage: React.FC = () => {
                   return (
                     <div
                       key={item.id}
-                      className="p-4 rounded-[18px] bg-[#F7F8F3] border border-[#DFE5DE] space-y-3"
+                      className="p-4 rounded-[16px] bg-[#F8FAF9] border border-[#E2E8F0] space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#647067]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
                           Material #{idx + 1}
                         </span>
                         {items.length > 1 && (
                           <button
                             type="button"
                             onClick={() => removeItem(item.id)}
-                            className="text-xs text-[#DC2626] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                            className="text-xs text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" /> Remove
                           </button>
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                        <div className="sm:col-span-2">
-                          <img
-                            src={matObj.image}
-                            alt={matObj.name}
-                            className="w-full h-16 rounded-[8px] object-cover border border-[#DFE5DE]"
-                          />
-                        </div>
-                        <div className="sm:col-span-5">
-                          <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                            Material Category
-                          </label>
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        {materials.slice(0, 6).map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => updateItem(item.id, { materialId: m.id })}
+                            className={`p-2 rounded-[12px] border text-center text-xs font-semibold transition-all cursor-pointer ${
+                              item.materialId === m.id
+                                ? 'border-[#16A34A] bg-[#DCFCE7]/60 text-[#14532D]'
+                                : 'border-[#E2E8F0] bg-white text-[#111827]'
+                            }`}
+                          >
+                            {m.name}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">All Categories</label>
                           <select
                             value={item.materialId}
                             onChange={(e) =>
                               updateItem(item.id, { materialId: e.target.value as MaterialId })
                             }
-                            className="w-full px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
+                            className="w-full px-3 py-2.5 rounded-[12px] border border-[#E2E8F0] bg-white text-sm"
                           >
                             {materials.map((m) => (
                               <option key={m.id} value={m.id}>
-                                {m.name} ({m.hindiName}) — ~₹{m.indicativeRatePerKg}/kg
+                                {m.name} ({m.hindiName})
                               </option>
                             ))}
                           </select>
                         </div>
-                        <div className="sm:col-span-5">
-                          <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                            Subcategory
-                          </label>
+                        <div>
+                          <label className="block text-xs font-semibold mb-1">Material Subtype</label>
                           <select
                             value={item.subcategory}
                             onChange={(e) => updateItem(item.id, { subcategory: e.target.value })}
-                            className="w-full px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
+                            className="w-full px-3 py-2.5 rounded-[12px] border border-[#E2E8F0] bg-white text-sm"
                           >
                             {matObj.subcategories.map((sub) => (
                               <option key={sub} value={sub}>
@@ -398,82 +387,78 @@ export const SellScrapPage: React.FC = () => {
             </div>
           )}
 
-          {/* STEP 2: Quantity & Unit */}
+          {/* STEP 2 — Scrap Details */}
           {step === 2 && (
             <div className="space-y-5">
-              <h2 className="font-heading text-lg font-bold text-[#15231B]">
-                Step 2 — Enter Estimated Quantity
+              <h2 className="text-[20px] font-bold text-[#111827]">
+                Step 2 — Scrap Details &amp; Photos
               </h2>
-              <p className="text-xs text-[#647067]">
-                Final weight is verified on a digital scale at collection. Enter your closest estimate.
-              </p>
 
               <div className="space-y-4">
-                {items.map((item) => {
-                  const matObj = materials.find((m) => m.id === item.materialId) ?? materials[0];
-                  const itemRefVal = Math.round(matObj.indicativeRatePerKg * item.estimatedWeightKg);
-                  return (
-                    <div
-                      key={item.id}
-                      className="p-4 rounded-[18px] bg-[#F7F8F3] border border-[#DFE5DE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                    >
+                {items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 rounded-[16px] bg-[#F8FAF9] border border-[#E2E8F0] space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <strong className="text-sm text-[#111827]">
+                        {item.materialName} — {item.subcategory}
+                      </strong>
+                      <span className="text-sm font-bold text-[#16A34A]">
+                        {item.estimatedWeightKg} kg
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={1}
+                      max={500}
+                      value={item.estimatedWeightKg}
+                      onChange={(e) =>
+                        updateItem(item.id, { estimatedWeightKg: Number(e.target.value) })
+                      }
+                      className="w-full accent-[#16A34A]"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <p className="font-semibold text-sm text-[#15231B]">{item.materialName}</p>
-                        <p className="text-xs text-[#647067]">{item.subcategory}</p>
+                        <label className="block text-xs font-semibold mb-1">
+                          Exact Estimate (1–500 kg)
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={500}
+                          value={item.estimatedWeightKg}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              estimatedWeightKg: Math.min(500, Math.max(1, Number(e.target.value) || 1)),
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-[12px] border border-[#E2E8F0] bg-white text-sm font-semibold"
+                        />
                       </div>
-
-                      <div className="flex items-center gap-3">
-                        <div className="w-28">
-                          <label className="block text-[11px] font-semibold text-[#647067] mb-1">
-                            Quantity
-                          </label>
-                          <input
-                            type="number"
-                            min={1}
-                            max={10000}
-                            value={item.estimatedWeightKg}
-                            onChange={(e) =>
-                              updateItem(item.id, {
-                                estimatedWeightKg: Math.max(0, Number(e.target.value)),
-                              })
-                            }
-                            className="w-full px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm font-semibold"
-                          />
-                        </div>
-                        <div className="w-24">
-                          <label className="block text-[11px] font-semibold text-[#647067] mb-1">
-                            Unit
-                          </label>
-                          <select
-                            value={item.unit}
-                            onChange={(e) =>
-                              updateItem(item.id, { unit: e.target.value as 'kg' | 'piece' })
-                            }
-                            className="w-full px-2.5 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
-                          >
-                            <option value="kg">kg</option>
-                            <option value="piece">piece</option>
-                          </select>
-                        </div>
-                        <div className="text-right min-w-[90px]">
-                          <span className="block text-[11px] text-[#647067]">Ref. Value</span>
-                          <strong className="text-sm text-[#174D39]">~₹{itemRefVal}</strong>
-                        </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1">Material Condition</label>
+                        <select
+                          value={item.condition}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              condition: e.target.value as ScrapItem['condition'],
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-[12px] border border-[#E2E8F0] bg-white text-sm"
+                        >
+                          <option value="Clean & Sorted">Clean &amp; Sorted</option>
+                          <option value="Mixed / Unsorted">Mixed / Unsorted</option>
+                          <option value="Heavy / Industrial">Heavy / Industrial</option>
+                          <option value="Damaged / Old">Damaged / Old</option>
+                        </select>
                       </div>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
-            </div>
-          )}
 
-          {/* STEP 3: Photos & Condition */}
-          {step === 3 && (
-            <div className="space-y-5">
-              <h2 className="font-heading text-lg font-bold text-[#15231B]">
-                Step 3 — Upload Scrap Photographs &amp; Condition
-              </h2>
-
+              {/* Drag and Drop Upload */}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -486,18 +471,15 @@ export const SellScrapPage: React.FC = () => {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-[18px] p-8 text-center cursor-pointer transition-colors ${
+                className={`border-2 border-dashed rounded-[16px] p-6 text-center cursor-pointer transition-colors ${
                   isDragging
-                    ? 'border-[#174D39] bg-[#C8E876]/15'
-                    : 'border-[#DFE5DE] bg-[#F7F8F3] hover:border-[#174D39]/50'
+                    ? 'border-[#16A34A] bg-[#DCFCE7]/40'
+                    : 'border-[#E2E8F0] bg-[#F8FAF9]'
                 }`}
               >
-                <Upload className="w-8 h-8 text-[#174D39] mx-auto mb-2" />
-                <p className="text-sm font-semibold text-[#15231B]">
-                  Drag &amp; drop scrap photos here, or click to browse
-                </p>
-                <p className="text-xs text-[#647067] mt-1">
-                  Up to 6 photos (JPG, PNG). Clear photos help buyers send accurate offers.
+                <Upload className="w-7 h-7 text-[#16A34A] mx-auto mb-1.5" />
+                <p className="text-sm font-semibold text-[#111827]">
+                  Drag &amp; drop scrap images or click to upload
                 </p>
                 <input
                   ref={fileInputRef}
@@ -510,18 +492,17 @@ export const SellScrapPage: React.FC = () => {
               </div>
 
               {photos.length > 0 && (
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                   {photos.map((src, i) => (
                     <div
-                      key={`${src.slice(0, 20)}-${i}`}
-                      className="relative group rounded-[8px] overflow-hidden border border-[#DFE5DE] aspect-square"
+                      key={`${src.slice(0, 15)}-${i}`}
+                      className="relative rounded-[10px] overflow-hidden border border-[#E2E8F0] aspect-square"
                     >
-                      <img src={src} alt={`Scrap preview ${i + 1}`} className="w-full h-full object-cover" />
+                      <img src={src} alt="Preview" className="w-full h-full object-cover" />
                       <button
                         type="button"
-                        onClick={() => setPhotos((prev) => prev.filter((_, idx) => idx !== i))}
-                        className="absolute top-1 right-1 p-1 rounded-full bg-black/65 text-white hover:bg-[#DC2626] cursor-pointer"
-                        aria-label="Remove photo"
+                        onClick={() => setPhotos((p) => p.filter((_, idx) => idx !== i))}
+                        className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -530,216 +511,154 @@ export const SellScrapPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="space-y-3 pt-2">
-                {items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-4 rounded-[18px] bg-[#F7F8F3] border border-[#DFE5DE] grid grid-cols-1 sm:grid-cols-2 gap-3"
-                  >
-                    <div>
-                      <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                        Condition for {item.materialName}
-                      </label>
-                      <select
-                        value={item.condition}
-                        onChange={(e) =>
-                          updateItem(item.id, {
-                            condition: e.target.value as ScrapItem['condition'],
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
-                      >
-                        <option value="Clean & Sorted">Clean &amp; Sorted</option>
-                        <option value="Mixed / Unsorted">Mixed / Unsorted</option>
-                        <option value="Heavy / Industrial">Heavy / Industrial</option>
-                        <option value="Damaged / Old">Damaged / Old</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                        Notes (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        value={item.notes ?? ''}
-                        onChange={(e) => updateItem(item.id, { notes: e.target.value })}
-                        placeholder="e.g. Dry bundled, 2nd floor with lift"
-                        className="w-full px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
-                      />
-                    </div>
-                  </div>
-                ))}
+              <div>
+                <label className="block text-xs font-semibold mb-1">Additional Description</label>
+                <textarea
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Optional details about packaging, floor access, or mixed items..."
+                  className="w-full px-3.5 py-2.5 rounded-[12px] border border-[#E2E8F0] text-sm"
+                />
               </div>
             </div>
           )}
 
-          {/* STEP 4: Location & Pickup */}
-          {step === 4 && (
-            <div className="space-y-5">
-              <h2 className="font-heading text-lg font-bold text-[#15231B]">
-                Step 4 — Location &amp; Collection Preference
-              </h2>
+          {/* STEP 3 — Location */}
+          {step === 3 && (
+            <div className="space-y-4">
+              <h2 className="text-[20px] font-bold text-[#111827]">Step 3 — Pickup Location</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                    Locality / Area ({selectedCity.short})
-                  </label>
+                  <label className="block text-xs font-semibold mb-1">Pickup Address *</label>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#647067] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <MapPin className="w-4 h-4 text-[#16A34A] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      value={locality}
-                      onChange={(e) => setLocality(e.target.value)}
-                      placeholder="e.g. Kankarbagh, Boring Road"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
+                      value={pickupAddress}
+                      onChange={(e) => setPickupAddress(e.target.value)}
+                      placeholder="House / Flat, Street, Locality"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-[12px] border border-[#E2E8F0] text-sm"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                    PIN Code
-                  </label>
+                  <label className="block text-xs font-semibold mb-1">PIN Code *</label>
                   <input
                     type="text"
                     maxLength={6}
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     placeholder="800020"
-                    className="w-full px-3 py-2.5 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-[12px] border border-[#E2E8F0] text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Landmark</label>
+                  <input
+                    type="text"
+                    value={landmark}
+                    onChange={(e) => setLandmark(e.target.value)}
+                    placeholder="Near Metro / Temple / Park"
+                    className="w-full px-3.5 py-2.5 rounded-[12px] border border-[#E2E8F0] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Preferred Collection Date</label>
+                  <input
+                    type="date"
+                    value={preferredDate}
+                    onChange={(e) => setPreferredDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-[12px] border border-[#E2E8F0] text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#15231B] mb-2">
-                  Collection Mode
+                <label className="block text-xs font-semibold mb-1">
+                  Map Location Selector (Click map to pin pickup point)
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setPickupMode('doorstep')}
-                    className={`p-4 rounded-[18px] border text-left transition-all cursor-pointer ${
-                      pickupMode === 'doorstep'
-                        ? 'border-[#174D39] bg-[#F7F8F3]'
-                        : 'border-[#DFE5DE] bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 font-semibold text-sm text-[#15231B]">
-                      <Truck className="w-4 h-4 text-[#174D39]" />
-                      Doorstep Pickup
-                    </div>
-                    <p className="text-xs text-[#647067] mt-1">
-                      Buyer visits your address with digital scale.
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPickupMode('self_delivery')}
-                    className={`p-4 rounded-[18px] border text-left transition-all cursor-pointer ${
-                      pickupMode === 'self_delivery'
-                        ? 'border-[#174D39] bg-[#F7F8F3]'
-                        : 'border-[#DFE5DE] bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 font-semibold text-sm text-[#15231B]">
-                      <Store className="w-4 h-4 text-[#174D39]" />
-                      Self-Delivery to Buyer Shop
-                    </div>
-                    <p className="text-xs text-[#647067] mt-1">
-                      Drop off at buyer&apos;s shop with zero pickup charge.
-                    </p>
-                  </button>
+                <div className="scravix-map-container h-52 rounded-[12px] overflow-hidden border border-[#E2E8F0]">
+                  <div ref={mapRef} className="w-full h-full" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                  Preferred Time Slot
-                </label>
-                <select
-                  value={preferredSlot}
-                  onChange={(e) => setPreferredSlot(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
-                >
-                  <option>Today, 4:00 PM – 6:30 PM</option>
-                  <option>Tomorrow, 10:00 AM – 1:00 PM</option>
-                  <option>Tomorrow, 2:00 PM – 5:00 PM</option>
-                  <option>Weekend Morning (9:00 AM – 12:00 PM)</option>
-                </select>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 5: Review & Submit */}
-          {step === 5 && (
-            <div className="space-y-5">
-              <h2 className="font-heading text-lg font-bold text-[#15231B]">
-                Step 5 — Review Listing &amp; Submit
-              </h2>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#15231B] mb-1">
-                  Listing Title (Optional)
-                </label>
+                <label className="block text-xs font-semibold mb-1">Special Instructions</label>
                 <input
                   type="text"
-                  value={listingTitle}
-                  onChange={(e) => setListingTitle(e.target.value)}
-                  placeholder={`${items.map((i) => i.materialName).join(' & ')} (${totalWeightKg} kg)`}
-                  className="w-full px-3 py-2.5 rounded-[8px] border border-[#DFE5DE] bg-white text-sm"
+                  value={specialInstructions}
+                  onChange={(e) => setSpecialInstructions(e.target.value)}
+                  placeholder="e.g. Call on arrival, parking near gate 2"
+                  className="w-full px-3.5 py-2.5 rounded-[12px] border border-[#E2E8F0] text-sm"
                 />
-              </div>
-
-              <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[18px] p-4 space-y-3 text-sm">
-                <div className="flex justify-between border-b border-[#DFE5DE] pb-2">
-                  <span className="text-[#647067]">Location</span>
-                  <span className="font-semibold text-[#15231B]">
-                    {locality}, {selectedCity.short} ({pincode})
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-[#DFE5DE] pb-2">
-                  <span className="text-[#647067]">Collection Mode</span>
-                  <span className="font-semibold text-[#15231B]">
-                    {pickupMode === 'doorstep' ? 'Doorstep Pickup' : 'Self-Delivery'} ({preferredSlot})
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[#647067] block mb-2">Included Scrap Items</span>
-                  <ul className="space-y-1.5">
-                    {items.map((i) => (
-                      <li key={i.id} className="flex justify-between text-xs">
-                        <span>
-                          <strong>{i.materialName}</strong> ({i.subcategory}) — {i.condition}
-                        </span>
-                        <span className="font-semibold">
-                          {i.estimatedWeightKg} {i.unit}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               </div>
             </div>
           )}
 
-          {/* Footer Navigation Buttons */}
-          <div className="pt-4 border-t border-[#DFE5DE] flex items-center justify-between gap-3 sticky bottom-14 z-20 bg-white -mx-6 px-6 pb-3 shadow-[0_-10px_18px_-16px_rgba(21,35,27,0.45)] sm:static sm:mx-0 sm:px-0 sm:pb-0 sm:shadow-none">
+          {/* STEP 4 — Review */}
+          {step === 4 && (
+            <div className="space-y-5">
+              <h2 className="text-[20px] font-bold text-[#111827]">Step 4 — Review &amp; Submit</h2>
+
+              <div className="bg-[#F8FAF9] border border-[#E2E8F0] rounded-[16px] p-4 space-y-3 text-sm">
+                <div className="flex justify-between border-b border-[#E2E8F0] pb-2">
+                  <span className="text-[#64748B]">Pickup Address</span>
+                  <span className="font-semibold text-[#111827]">
+                    {pickupAddress} ({pincode})
+                  </span>
+                </div>
+                <div className="flex justify-between border-b border-[#E2E8F0] pb-2">
+                  <span className="text-[#64748B]">Total Estimated Weight</span>
+                  <span className="font-bold text-[#111827]">{totalWeightKg} kg</span>
+                </div>
+                <div>
+                  <span className="text-[#64748B] block mb-1.5">Materials</span>
+                  {items.map((i) => (
+                    <div key={i.id} className="flex justify-between text-xs py-0.5">
+                      <span>
+                        {i.materialName} ({i.subcategory}) — {i.condition}
+                      </span>
+                      <span className="font-semibold">{i.estimatedWeightKg} kg</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <label className="flex items-start gap-2.5 text-xs text-[#64748B] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="accent-[#16A34A] w-4 h-4 mt-0.5"
+                />
+                <span>
+                  I confirm that the scrap details are accurate and understand final payment depends on verified weight and inspection.
+                </span>
+              </label>
+            </div>
+          )}
+
+          {/* Navigation Buttons */}
+          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
             <button
               type="button"
               disabled={step === 1}
               onClick={() => setStep((s) => Math.max(1, s - 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[8px] border border-[#DFE5DE] text-sm font-semibold text-[#15231B] disabled:opacity-40 hover:bg-[#F7F8F3] cursor-pointer disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] border border-[#E2E8F0] text-sm font-semibold disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
 
-            {step < 5 ? (
+            {step < 4 ? (
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-[8px] bg-[#174D39] hover:bg-[#123E2E] text-white text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-[12px] bg-[#16A34A] hover:bg-[#14532D] text-white text-sm font-semibold cursor-pointer"
               >
                 Continue <ArrowRight className="w-4 h-4" />
               </button>
@@ -747,25 +666,24 @@ export const SellScrapPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[8px] bg-[#174D39] hover:bg-[#123E2E] text-white text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[12px] bg-[#16A34A] hover:bg-[#14532D] text-white text-sm font-semibold cursor-pointer"
               >
-                Submit Listing &amp; Get Offers <CheckCircle2 className="w-4 h-4 text-[#C8E876]" />
+                Submit Scrap Request <CheckCircle2 className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Right Sidebar: Live Listing Summary */}
-        <aside className="lg:col-span-4 bg-white border border-[#DFE5DE] rounded-[18px] p-5 space-y-4 lg:sticky lg:top-24">
-          <h3 className="font-heading font-bold text-base text-[#15231B]">Listing Summary</h3>
-
-          <div className="space-y-2.5 text-sm">
+        {/* Sticky Summary Panel */}
+        <aside className="lg:col-span-4 bg-white border border-[#E2E8F0] rounded-[16px] p-6 space-y-4 lg:sticky lg:top-24">
+          <h3 className="font-bold text-[18px] text-[#111827]">Request Summary</h3>
+          <div className="space-y-2 text-xs">
             {items.map((item) => (
-              <div key={item.id} className="flex justify-between text-xs">
-                <span className="text-[#647067]">
-                  {item.materialName} ({item.estimatedWeightKg} {item.unit})
+              <div key={item.id} className="flex justify-between">
+                <span className="text-[#64748B]">
+                  {item.materialName} ({item.estimatedWeightKg} kg)
                 </span>
-                <span className="font-medium text-[#15231B]">
+                <span className="font-semibold">
                   ~₹
                   {Math.round(
                     (materials.find((m) => m.id === item.materialId)?.indicativeRatePerKg ?? 15) *
@@ -775,27 +693,18 @@ export const SellScrapPage: React.FC = () => {
               </div>
             ))}
           </div>
-
-          <div className="pt-3 border-t border-[#DFE5DE] space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-[#647067]">Total Est. Weight</span>
-              <span className="font-bold text-[#15231B]">{totalWeightKg} kg</span>
-            </div>
-            <div className="flex justify-between items-baseline">
-              <span className="text-sm text-[#647067]">Indicative Ref. Value</span>
-              <span className="text-xl font-extrabold text-[#174D39]">
-                ~₹{estimatedReferenceValue}
-              </span>
-            </div>
+          <div className="pt-3 border-t border-[#E2E8F0] flex justify-between items-baseline">
+            <span className="text-sm text-[#64748B]">Total Weight</span>
+            <span className="font-bold text-base text-[#111827]">{totalWeightKg} kg</span>
           </div>
-
-          <p className="text-[11px] text-[#647067] bg-[#F7F8F3] p-3 rounded-[8px] border border-[#DFE5DE] leading-relaxed">
-            Reference value is based on today&apos;s local rates. Actual buyer offers may be higher or include pickup adjustments, which you can compare before accepting.
-          </p>
+          <div className="flex justify-between items-baseline">
+            <span className="text-sm text-[#64748B]">Sample Ref. Value</span>
+            <span className="text-xl font-extrabold text-[#14532D]">
+              ~₹{estimatedReferenceValue}
+            </span>
+          </div>
         </aside>
       </div>
-        </div>
-      </section>
     </div>
   );
 };

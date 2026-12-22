@@ -56,25 +56,21 @@ export const PatnaBuyersMap: React.FC<PatnaBuyersMapProps> = ({
       const isHighlighted = buyer.id === highlightedBuyerId;
       const icon = L.divIcon({
         className: 'custom-scravix-pin',
-        html: `<div style="background:${isHighlighted ? '#C8E876' : '#174D39'};color:${
-          isHighlighted ? '#15231B' : '#FFFFFF'
-        };padding:5px 10px;border-radius:8px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,0.2);white-space:nowrap;">${
-          buyer.buyerType === 'Wholesale Dealer'
-            ? 'Wholesale'
-            : buyer.buyerType === 'Kabadiwala'
-            ? 'Kabadiwala'
-            : buyer.buyerType
+        html: `<div style="background:${isHighlighted ? '#DCFCE7' : '#16A34A'};color:${
+          isHighlighted ? '#14532D' : '#FFFFFF'
+        };padding:5px 10px;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(17,24,39,0.16);white-space:nowrap;">${
+          buyer.buyerType
         } • ${buyer.distanceKm} km</div>`,
-        iconSize: [110, 30],
-        iconAnchor: [55, 15],
+        iconSize: [120, 30],
+        iconAnchor: [60, 15],
       });
 
       const marker = L.marker(buyer.coordinates, { icon }).addTo(layer);
       marker.bindPopup(
-        `<div style="padding:10px 12px;min-width:190px;font-family:Inter,sans-serif;">
-          <div style="font-weight:700;font-size:13px;color:#15231B;margin-bottom:3px;">${buyer.businessName}</div>
-          <div style="font-size:11px;color:#647067;margin-bottom:6px;">${buyer.locality} • ★ ${buyer.rating}</div>
-          <div style="font-size:11px;color:#174D39;font-weight:600;">${buyer.minQtyKg}–${buyer.maxQtyKg}+ kg</div>
+        `<div style="padding:12px 14px;min-width:200px;font-family:'Plus Jakarta Sans',sans-serif;">
+          <div style="font-weight:700;font-size:14px;color:#111827;margin-bottom:4px;">${buyer.businessName}</div>
+          <div style="font-size:12px;color:#64748B;margin-bottom:6px;">${buyer.locality} • ${buyer.verificationStatus}</div>
+          <div style="font-size:12px;color:#16A34A;font-weight:600;">Capacity: ${buyer.minQtyKg}–${buyer.maxQtyKg} kg</div>
         </div>`
       );
       marker.on('click', () => {
@@ -84,7 +80,7 @@ export const PatnaBuyersMap: React.FC<PatnaBuyersMapProps> = ({
   }, [buyers, highlightedBuyerId, onSelectBuyer]);
 
   return (
-    <div className="scravix-map-container w-full h-full min-h-[380px] rounded-[12px] overflow-hidden border border-[#DFE5DE]">
+    <div className="scravix-map-container w-full h-full min-h-[380px] rounded-[16px] overflow-hidden border border-[#E2E8F0]">
       <div ref={containerRef} className="w-full h-full min-h-[380px]" />
     </div>
   );

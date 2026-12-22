@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ShieldCheck,
-  Star,
   MapPin,
   Truck,
   Clock,
@@ -11,13 +9,15 @@ import {
   X,
   ArrowRight,
   Award,
+  Columns,
+  LayoutGrid,
 } from 'lucide-react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import type { Offer } from '../types';
 import { marketplaceService } from '../services/marketplaceService';
 
 export const OfferComparisonPage: React.FC = () => {
-  const { listings, offers, acceptOffer } = useMarketplace();
+  const { listings, offers } = useMarketplace();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -28,7 +28,9 @@ export const OfferComparisonPage: React.FC = () => {
       : listings[0]?.id ?? ''
   );
   const [detailOffer, setDetailOffer] = useState<Offer | null>(null);
-  const [sortBy, setSortBy] = useState<'net' | 'distance' | 'rating'>('net');
+  const [confirmOffer, setConfirmOffer] = useState<Offer | null>(null);
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [sortBy, setSortBy] = useState<'net' | 'distance' | 'earliest' | 'rating'>('net');
 
   const activeListing = listings.find((l) => l.id === selectedListingId) ?? listings[0];
 
@@ -36,7 +38,7 @@ export const OfferComparisonPage: React.FC = () => {
     const filtered = offers.filter((o) => o.listingId === activeListing?.id);
     return [...filtered].sort((a, b) => {
       if (sortBy === 'distance') return a.distanceKm - b.distanceKm;
-      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === 'earliest') return a.pickupAvailability.localeCompare(b.pickupAvailability);
       return b.netPayment - a.netPayment;
     });
   }, [offers, activeListing, sortBy]);
@@ -46,21 +48,21 @@ export const OfferComparisonPage: React.FC = () => {
     return Math.max(...listingOffers.map((o) => o.netPayment));
   }, [listingOffers]);
 
-  const handleAccept = (offerId: string) => {
-    const order = acceptOffer(offerId);
-    if (order) {
-      navigate(`/orders?order=${order.id}`);
-    }
+  const proceedToSchedule = (offer: Offer) => {
+    setConfirmOffer(null);
+    navigate(`/schedule-pickup?offer=${offer.id}`);
   };
 
   if (!activeListing) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-heading text-2xl font-bold text-[#15231B]">No Active Listings</h1>
-        <p className="text-sm text-[#647067]">Create a scrap listing first to receive and compare buyer offers.</p>
+      <div className="scravix-container py-16 text-center space-y-4 max-w-2xl">
+        <h1 className="text-2xl font-bold text-[#111827]">No Active Scrap Requests</h1>
+        <p className="text-base text-[#64748B]">
+          Create a scrap request first to receive and compare dealer offers.
+        </p>
         <Link
           to="/sell"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[8px] bg-[#174D39] text-white text-sm font-semibold"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-[12px] bg-[#16A34A] text-white text-sm font-semibold"
         >
           Sell Scrap Now
         </Link>
@@ -69,110 +71,156 @@ export const OfferComparisonPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#F7F8F3]">
-      <section className="sx-band sx-band--white" style={{ paddingBottom: 20 }}>
-        <div className="sx-wrap">
-      {/* Header + Listing Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div className="scravix-container py-8 space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <span className="sx-eyebrow">Offers</span>
-          <h1 className="sx-h1" style={{ fontSize: 'clamp(28px, 5vw, 46px)' }}>
-            Every quote,
-            <br />
-            <span className="sx-accent">one clear winner.</span>
+          <span className="inline-block px-3 py-1 rounded-[12px] bg-[#DCFCE7] text-[#14532D] text-xs font-bold uppercase tracking-wider mb-2">
+            Offer Comparison
+          </span>
+          <h1 className="text-[32px] sm:text-[42px] font-extrabold text-[#111827] leading-tight">
+            Choose the Best Offer for Your Scrap
           </h1>
-          <p className="sx-lead">
-            Sorted by what actually reaches you after pickup charges. Pick any eligible buyer on net
-            payout, distance or rating.
+          <p className="text-base text-[#64748B] mt-1">
+            Compare dealer rates, pickup charges, and net earnings side by side.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-          <div className="w-full sm:w-auto min-w-0">
-            <label className="block text-[11px] font-semibold text-[#647067] mb-1">
-              Active Listing
-            </label>
-            <select
-              value={activeListing.id}
-              onChange={(e) => setSelectedListingId(e.target.value)}
-              className="w-full sm:w-auto sm:max-w-[280px] px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm font-medium text-[#15231B] truncate"
-            >
-              {listings.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.id} — {l.title} ({l.totalEstimatedWeightKg} kg)
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            value={activeListing.id}
+            onChange={(e) => setSelectedListingId(e.target.value)}
+            className="px-3.5 py-2.5 rounded-[12px] border border-[#E2E8F0] bg-white text-sm font-medium"
+            aria-label="Select scrap request"
+          >
+            {listings.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.id} — {l.title} ({l.totalEstimatedWeightKg} kg)
+              </option>
+            ))}
+          </select>
 
-          <div className="w-full sm:w-auto min-w-0">
-            <label className="block text-[11px] font-semibold text-[#647067] mb-1">Sort By</label>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="w-full sm:w-auto px-3 py-2 rounded-[8px] border border-[#DFE5DE] bg-white text-sm font-medium text-[#15231B]"
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            className="px-3.5 py-2.5 rounded-[12px] border border-[#E2E8F0] bg-white text-sm font-medium"
+            aria-label="Sort offers"
+          >
+            <option value="net">Sort: Highest Net Earnings</option>
+            <option value="distance">Sort: Nearest Dealer</option>
+            <option value="earliest">Sort: Earliest Pickup</option>
+            <option value="rating">Sort: Rating (When Available)</option>
+          </select>
+
+          <div className="inline-flex rounded-[12px] border border-[#E2E8F0] bg-white p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className={`px-3 py-2 rounded-[10px] text-xs font-semibold flex items-center gap-1 cursor-pointer ${
+                viewMode === 'cards' ? 'bg-[#16A34A] text-white' : 'text-[#64748B]'
+              }`}
             >
-              <option value="net">Highest Est. Net Payment</option>
-              <option value="distance">Nearest Buyer</option>
-              <option value="rating">Highest Rated</option>
-            </select>
+              <LayoutGrid className="w-3.5 h-3.5" /> Cards
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`px-3 py-2 rounded-[10px] text-xs font-semibold flex items-center gap-1 cursor-pointer ${
+                viewMode === 'table' ? 'bg-[#16A34A] text-white' : 'text-[#64748B]'
+              }`}
+            >
+              <Columns className="w-3.5 h-3.5" /> Side-by-Side
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Listing Context & 3-Tier Price Clarity Banner */}
-      <div className="bg-white border border-[#DFE5DE] rounded-[18px] p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-5 flex items-center gap-4">
+      {/* Scrap Request Summary */}
+      <div className="bg-white border border-[#E2E8F0] rounded-[16px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
           <img
             src={activeListing.photos[0] ?? '/images/hero-scrap.jpg'}
             alt={activeListing.title}
-            className="w-16 h-16 rounded-[10px] object-cover border border-[#DFE5DE] shrink-0"
+            className="w-14 h-14 rounded-[12px] object-cover border border-[#E2E8F0]"
           />
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#174D39]">{activeListing.id}</span>
-              <span className="text-xs text-[#647067]">• {activeListing.locality}</span>
-            </div>
-            <h2 className="font-heading font-bold text-base text-[#15231B]">
-              {activeListing.title}
-            </h2>
-            <p className="text-xs text-[#647067] mt-0.5">
-              Est. Weight: <strong>{activeListing.totalEstimatedWeightKg} kg</strong> •{' '}
-              {activeListing.items.map((i) => i.materialName).join(', ')}
+            <span className="text-xs font-bold text-[#16A34A]">{activeListing.id}</span>
+            <h2 className="font-bold text-[18px] text-[#111827]">{activeListing.title}</h2>
+            <p className="text-xs text-[#64748B]">
+              {activeListing.totalEstimatedWeightKg} kg • {activeListing.locality}
             </p>
           </div>
         </div>
-
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 rounded-[8px] bg-[#F7F8F3] border border-[#DFE5DE]">
-            <span className="text-[#647067] block font-medium">1. Reference Rate</span>
-            <strong className="text-sm text-[#15231B]">
-              ~₹{activeListing.referenceEstimateValue}
-            </strong>
-            <p className="text-[11px] text-[#647067] mt-0.5">Indicative local market benchmark</p>
-          </div>
-          <div className="p-3 rounded-[8px] bg-[#F7F8F3] border border-[#DFE5DE]">
-            <span className="text-[#647067] block font-medium">2. Dealer Offers</span>
-            <strong className="text-sm text-[#174D39]">
-              {listingOffers.length} Live Quote(s)
-            </strong>
-            <p className="text-[11px] text-[#647067] mt-0.5">
-              Net = (Weight × Rate) − Charges
-            </p>
-          </div>
-          <div className="p-3 rounded-[8px] bg-[#F7F8F3] border border-[#DFE5DE]">
-            <span className="text-[#647067] block font-medium">3. Final Payment</span>
-            <strong className="text-sm text-[#15231B]">After Inspection</strong>
-            <p className="text-[11px] text-[#647067] mt-0.5">
-              Confirmed on digital scale at pickup
-            </p>
-          </div>
+        <div className="text-xs text-[#64748B] bg-[#F8FAF9] border border-[#E2E8F0] px-4 py-2.5 rounded-[12px]">
+          Net Earnings = (Weight × Offered Rate) − Pickup Charges
         </div>
       </div>
 
-      {/* Offer Cards Grid */}
-      {listingOffers.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Cards or Side-by-Side Table */}
+      {listingOffers.length === 0 ? (
+        <div className="bg-white border border-[#E2E8F0] rounded-[16px] p-10 text-center space-y-2">
+          <Info className="w-7 h-7 text-[#16A34A] mx-auto" />
+          <p className="font-bold text-base">Waiting for Dealer Offers</p>
+        </div>
+      ) : viewMode === 'table' ? (
+        <div className="bg-white border border-[#E2E8F0] rounded-[16px] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-[#F8FAF9] border-b border-[#E2E8F0] text-xs uppercase text-[#64748B]">
+                  <th className="py-3.5 px-5">Dealer</th>
+                  <th className="py-3.5 px-5">Rate / kg</th>
+                  <th className="py-3.5 px-5">Gross</th>
+                  <th className="py-3.5 px-5">Pickup Fee</th>
+                  <th className="py-3.5 px-5">Net Earnings</th>
+                  <th className="py-3.5 px-5">Availability</th>
+                  <th className="py-3.5 px-5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {listingOffers.map((offer) => {
+                  const isHighest = offer.netPayment === highestNetPayment;
+                  return (
+                    <tr key={offer.id} className={isHighest ? 'bg-[#DCFCE7]/25' : ''}>
+                      <td className="py-3.5 px-5">
+                        <p className="font-bold text-[#111827]">{offer.buyerName}</p>
+                        <p className="text-xs text-[#64748B]">
+                          {offer.verificationStatus} • {offer.distanceKm} km
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-5 font-semibold">₹{offer.offeredRatePerKg}</td>
+                      <td className="py-3.5 px-5">₹{offer.grossValue}</td>
+                      <td className="py-3.5 px-5">
+                        {offer.pickupCharge === 0 ? 'Free' : `₹${offer.pickupCharge}`}
+                      </td>
+                      <td className="py-3.5 px-5 font-extrabold text-[#14532D]">
+                        ₹{offer.netPayment}{' '}
+                        {isHighest && (
+                          <span className="ml-1 px-2 py-0.5 rounded bg-[#DCFCE7] text-[10px]">
+                            Highest
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-5 text-xs text-[#64748B]">
+                        {offer.pickupAvailability}
+                      </td>
+                      <td className="py-3.5 px-5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmOffer(offer)}
+                          className="px-4 py-2 rounded-[12px] bg-[#16A34A] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Accept Offer
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
           {listingOffers.map((offer) => {
             const isHighestNet =
               offer.netPayment === highestNetPayment && offer.status === 'pending';
@@ -185,222 +233,179 @@ export const OfferComparisonPage: React.FC = () => {
             return (
               <div
                 key={offer.id}
-                className={`bg-white rounded-[18px] p-5 flex flex-col justify-between gap-4 transition-all ${
+                className={`lg:col-span-4 bg-white rounded-[16px] p-5 flex flex-col justify-between gap-4 transition-all ${
                   isHighestNet
                     ? 'border-2 border-[#16A34A] shadow-sm'
-                    : 'border border-[#DFE5DE]'
+                    : 'border border-[#E2E8F0]'
                 }`}
               >
                 <div className="space-y-4">
-                  {/* Top Row: Buyer Info */}
                   <div className="flex items-start gap-3">
                     <img
                       src={offer.buyerPhoto}
                       alt={offer.buyerName}
-                      className="w-12 h-12 rounded-[10px] object-cover border border-[#DFE5DE] shrink-0"
+                      className="w-12 h-12 rounded-[12px] object-cover border border-[#E2E8F0] shrink-0"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-[6px] bg-[#F7F8F3] border border-[#DFE5DE] text-[#15231B]">
-                          {offer.buyerType}
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-[8px] bg-[#F8FAF9] border border-[#E2E8F0]">
+                          {offer.verificationStatus}
                         </span>
                         {isHighestNet && (
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-[6px] bg-[#16A34A]/10 text-[#16A34A] inline-flex items-center gap-1">
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-[8px] bg-[#DCFCE7] text-[#14532D] inline-flex items-center gap-1">
                             <Award className="w-3 h-3" /> Highest Net
                           </span>
                         )}
                       </div>
-                      <h3 className="font-heading font-bold text-base text-[#15231B] mt-1 truncate">
+                      <h3 className="font-bold text-[18px] text-[#111827] mt-1.5 truncate">
                         {offer.buyerName}
                       </h3>
-                      <div className="flex items-center gap-2.5 text-xs text-[#647067] mt-0.5">
-                        {offer.verified && (
-                          <span className="inline-flex items-center gap-0.5 text-[#174D39] font-semibold">
-                            <ShieldCheck className="w-3.5 h-3.5" /> Verified
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-0.5">
-                          <Star className="w-3.5 h-3.5 fill-[#D97706] text-[#D97706]" />
-                          {offer.rating.toFixed(1)}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5">
-                          <MapPin className="w-3.5 h-3.5" />
-                          {offer.distanceKm} km
-                        </span>
-                      </div>
+                      <p className="text-xs text-[#64748B] flex items-center gap-1.5 mt-0.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#16A34A]" /> {offer.distanceKm} km •
+                        Rating pending
+                      </p>
                     </div>
                   </div>
 
-                  {/* Price Calculation Breakdown */}
-                  <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[10px] p-3.5 space-y-2 text-xs">
+                  <div className="bg-[#F8FAF9] border border-[#E2E8F0] rounded-[12px] p-4 space-y-2 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#647067]">Offered Rate</span>
-                      <span className="font-semibold text-[#15231B]">
-                        ₹{offer.offeredRatePerKg} / kg
-                      </span>
+                      <span className="text-[#64748B]">Offered Rate</span>
+                      <span className="font-semibold">₹{offer.offeredRatePerKg} / kg</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#647067]">Est. Scrap Weight</span>
-                      <span className="font-semibold text-[#15231B]">
-                        {offer.estimatedWeightKg} kg
-                      </span>
+                      <span className="text-[#64748B]">Estimated Gross</span>
+                      <span className="font-semibold">₹{offer.grossValue}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#647067]">Gross Scrap Value</span>
-                      <span className="font-semibold text-[#15231B]">₹{offer.grossValue}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#647067]">Pickup / Service Charge</span>
-                      <span
-                        className={`font-semibold ${
-                          offer.pickupCharge === 0 ? 'text-[#16A34A]' : 'text-[#D97706]'
-                        }`}
-                      >
+                      <span className="text-[#64748B]">Pickup Charges</span>
+                      <span className="font-semibold text-[#16A34A]">
                         {offer.pickupCharge === 0 ? 'Free (₹0)' : `− ₹${offer.pickupCharge}`}
                       </span>
                     </div>
-                    <div className="pt-2 border-t border-[#DFE5DE] flex justify-between items-baseline">
-                      <span className="font-bold text-[#15231B]">Estimated Net Payment</span>
-                      <span className="text-xl font-extrabold text-[#174D39]">
-                        ₹{computedNet}
-                      </span>
+                    <div className="pt-2 border-t border-[#E2E8F0] flex justify-between items-baseline">
+                      <span className="font-bold text-[#111827]">Estimated Net Earnings</span>
+                      <span className="text-xl font-extrabold text-[#14532D]">₹{computedNet}</span>
                     </div>
                   </div>
 
-                  {/* Availability & Expiry */}
-                  <div className="space-y-1.5 text-xs text-[#647067]">
-                    <div className="flex items-center gap-2">
-                      <Truck className="w-3.5 h-3.5 text-[#174D39] shrink-0" />
-                      <span>Pickup: {offer.pickupAvailability}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-[#647067] shrink-0" />
-                      <span>Expires: {offer.expiresAt}</span>
-                    </div>
+                  <div className="space-y-1 text-xs text-[#64748B]">
+                    <p className="flex items-center gap-1.5">
+                      <Truck className="w-3.5 h-3.5 text-[#16A34A]" /> {offer.pickupAvailability}
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" /> Expires: {offer.expiresAt}
+                    </p>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="pt-2 flex items-center gap-2.5">
+                <div className="space-y-2 pt-2">
                   {offer.status === 'accepted' ? (
                     <Link
                       to="/orders"
-                      className="flex-1 py-2.5 px-4 rounded-[8px] bg-[#16A34A] text-white text-xs font-bold text-center inline-flex items-center justify-center gap-1.5"
+                      className="w-full py-2.5 rounded-[12px] bg-[#16A34A] text-white text-xs font-bold flex items-center justify-center gap-1.5"
                     >
                       <CheckCircle2 className="w-4 h-4" /> Accepted — Track Order
                     </Link>
-                  ) : offer.status === 'declined' ? (
-                    <button
-                      type="button"
-                      disabled
-                      className="flex-1 py-2.5 px-4 rounded-[8px] bg-[#F7F8F3] text-[#647067] text-xs font-semibold border border-[#DFE5DE] cursor-not-allowed"
-                    >
-                      Another Offer Selected
-                    </button>
                   ) : (
                     <button
                       type="button"
-                      onClick={() => handleAccept(offer.id)}
-                      className="flex-1 py-2.5 px-4 rounded-[8px] bg-[#174D39] hover:bg-[#123E2E] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      onClick={() => setConfirmOffer(offer)}
+                      className="w-full py-2.5 px-4 rounded-[12px] bg-[#16A34A] hover:bg-[#14532D] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <span>Accept Offer</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => setDetailOffer(offer)}
-                    className="py-2.5 px-3.5 rounded-[8px] border border-[#DFE5DE] hover:bg-[#F7F8F3] text-xs font-semibold text-[#15231B] cursor-pointer"
-                  >
-                    View Details
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      to={`/buyers/${offer.buyerId}`}
+                      className="py-2 rounded-[12px] border border-[#E2E8F0] hover:bg-[#F8FAF9] text-xs font-semibold text-center text-[#111827]"
+                    >
+                      View Dealer
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setDetailOffer(offer)}
+                      className="py-2 rounded-[12px] border border-[#E2E8F0] hover:bg-[#F8FAF9] text-xs font-semibold text-[#111827] cursor-pointer"
+                    >
+                      View Offer Details
+                    </button>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
-      ) : (
-        <div className="bg-white border border-[#DFE5DE] rounded-[18px] p-10 text-center space-y-3">
-          <Info className="w-8 h-8 text-[#174D39] mx-auto" />
-          <h3 className="font-heading font-bold text-lg">Waiting for Buyer Offers</h3>
-          <p className="text-sm text-[#647067]">
-            Nearby buyers are reviewing your listing. You can also explore buyers directly.
-          </p>
-        </div>
       )}
 
-      {/* Offer Detail Modal */}
+      {/* Offer Details Modal */}
       {detailOffer && (
         <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#DFE5DE] rounded-[18px] max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-start justify-between border-b border-[#DFE5DE] pb-3">
+          <div className="bg-white border border-[#E2E8F0] rounded-[16px] max-w-lg w-full p-6 space-y-4 shadow-lg">
+            <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-3">
               <div>
-                <h3 className="font-heading font-bold text-lg text-[#15231B]">
-                  {detailOffer.buyerName}
-                </h3>
-                <p className="text-xs text-[#647067]">
-                  {detailOffer.buyerType} • {detailOffer.distanceKm} km away • ★ {detailOffer.rating}
+                <h3 className="font-bold text-lg text-[#111827]">{detailOffer.buyerName}</h3>
+                <p className="text-xs text-[#64748B]">
+                  {detailOffer.buyerType} • {detailOffer.verificationStatus}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailOffer(null)}
-                className="p-1.5 rounded-[8px] border border-[#DFE5DE] hover:bg-[#F7F8F3] cursor-pointer"
+                className="p-1.5 rounded-[12px] border border-[#E2E8F0] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            <div className="space-y-2 text-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#647067]">
-                Buyer Notes &amp; Conditions
-              </p>
-              <p className="p-3 rounded-[8px] bg-[#F7F8F3] border border-[#DFE5DE] text-xs text-[#15231B] leading-relaxed">
-                {detailOffer.notes}
-              </p>
-            </div>
-
-            <div className="bg-[#F7F8F3] border border-[#DFE5DE] rounded-[8px] p-3.5 space-y-1.5 text-xs">
-              <div className="flex justify-between">
-                <span>Formula</span>
-                <span className="font-mono text-[#647067]">
-                  ({detailOffer.estimatedWeightKg} kg × ₹{detailOffer.offeredRatePerKg}) − ₹
-                  {detailOffer.pickupCharge}
-                </span>
-              </div>
-              <div className="flex justify-between font-bold text-sm text-[#174D39]">
-                <span>Estimated Net Payment</span>
-                <span>₹{detailOffer.netPayment}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <Link
-                to={`/buyers/${detailOffer.buyerId}`}
-                className="text-xs font-semibold text-[#174D39] hover:underline"
+            <p className="p-3.5 rounded-[12px] bg-[#F8FAF9] border border-[#E2E8F0] text-xs text-[#111827]">
+              {detailOffer.notes}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = detailOffer;
+                  setDetailOffer(null);
+                  setConfirmOffer(target);
+                }}
+                className="px-5 py-2.5 rounded-[12px] bg-[#16A34A] text-white text-xs font-semibold cursor-pointer"
               >
-                View Full Buyer Profile
-              </Link>
-              {detailOffer.status === 'pending' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const id = detailOffer.id;
-                    setDetailOffer(null);
-                    handleAccept(id);
-                  }}
-                  className="px-5 py-2 rounded-[8px] bg-[#174D39] text-white text-xs font-semibold cursor-pointer"
-                >
-                  Accept This Offer
-                </button>
-              )}
+                Accept Offer
+              </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* Confirmation Dialog Before Accepting */}
+      {confirmOffer && (
+        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-[16px] max-w-md w-full p-6 space-y-4 shadow-lg">
+            <h3 className="font-bold text-lg text-[#111827]">Confirm Offer Selection</h3>
+            <p className="text-sm text-[#64748B]">
+              You are selecting <strong>{confirmOffer.buyerName}</strong> with an estimated net payout of{' '}
+              <strong className="text-[#14532D]">₹{confirmOffer.netPayment}</strong>. Next, you will choose your pickup date and time slot.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmOffer(null)}
+                className="px-4 py-2 rounded-[12px] border border-[#E2E8F0] text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => proceedToSchedule(confirmOffer)}
+                className="px-5 py-2 rounded-[12px] bg-[#16A34A] text-white text-xs font-semibold cursor-pointer"
+              >
+                Continue to Schedule Pickup
+              </button>
+            </div>
+          </div>
         </div>
-      </section>
+      )}
     </div>
   );
 };
