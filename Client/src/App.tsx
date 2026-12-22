@@ -1,6 +1,9 @@
+import React from 'react';
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
-import { MarketplaceProvider } from './context/MarketplaceContext';
+import { MarketplaceProvider, useMarketplace } from './context/MarketplaceContext';
+import { ScrollToTop } from './components/common/ScrollToTop';
 import { Navbar } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { HomePage } from './pages/HomePage';
 import { SellScrapPage } from './pages/SellScrapPage';
@@ -19,6 +22,7 @@ import { DealerOnboardingPage } from './pages/DealerOnboardingPage';
 import { ContactPage } from './pages/ContactPage';
 import { HelpCentrePage } from './pages/HelpCentrePage';
 import { SchedulePickupPage } from './pages/SchedulePickupPage';
+import { LegalInfoPage } from './pages/LegalInfoPage';
 import {
   CustomerOrdersPage,
   CustomerOrderDetailsPage,
@@ -63,10 +67,19 @@ import {
   AdminSettingsPage,
 } from './pages/AdminOperationsPages';
 
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser } = useMarketplace();
+  if (!currentUser) {
+    return <Navigate to="/auth/login" replace />;
+  }
+  return <>{children}</>;
+};
+
 export function App() {
   return (
     <MarketplaceProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <div className="min-h-screen flex flex-col bg-[#F8FAF9] text-[#111827]">
           <a
             href="#main-content"
@@ -77,6 +90,7 @@ export function App() {
           <Navbar />
           <main id="main-content" className="flex-1 pb-24 md:pb-0">
             <Routes>
+              {/* Public Routes */}
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutUsPage />} />
               <Route path="/rates" element={<ScrapRatesPage />} />
@@ -90,29 +104,40 @@ export function App() {
               <Route path="/offers" element={<OfferComparisonPage />} />
               <Route path="/schedule-pickup" element={<SchedulePickupPage />} />
               <Route path="/orders" element={<OrderManagementPage />} />
-              <Route path="/dashboard" element={<CustomerDashboardPage />} />
-              <Route path="/dashboard/orders" element={<CustomerOrdersPage />} />
-              <Route path="/dashboard/orders/:orderId" element={<CustomerOrderDetailsPage />} />
-              <Route path="/dashboard/messages" element={<CustomerMessagesPage />} />
-              <Route path="/dashboard/notifications" element={<CustomerNotificationsPage />} />
-              <Route path="/dashboard/earnings" element={<CustomerEarningsPage />} />
-              <Route path="/dashboard/saved-dealers" element={<CustomerSavedDealersPage />} />
-              <Route path="/dashboard/profile" element={<CustomerProfilePage />} />
-              <Route path="/dashboard/settings" element={<CustomerSettingsPage />} />
-              <Route path="/dashboard/support" element={<CustomerSupportPage />} />
-              <Route path="/dealer" element={<DealerDashboardPage />} />
-              <Route path="/dealer/requests" element={<DealerIncomingRequestsPage />} />
-              <Route path="/dealer/submit-offer" element={<DealerSubmitOfferPage />} />
-              <Route path="/dealer/submit-offer/:listingId" element={<DealerSubmitOfferPage />} />
-              <Route path="/dealer/offers" element={<DealerMyOffersPage />} />
-              <Route path="/dealer/pickups" element={<DealerPickupsPage />} />
-              <Route path="/dealer/pricing" element={<DealerPricingPage />} />
-              <Route path="/dealer/inventory" element={<DealerInventoryPage />} />
-              <Route path="/dealer/earnings" element={<DealerEarningsPage />} />
-              <Route path="/dealer/customers" element={<DealerCustomersPage />} />
-              <Route path="/dealer/reviews" element={<DealerReviewsPage />} />
-              <Route path="/dealer/profile" element={<DealerBusinessProfilePage />} />
-              <Route path="/dealer/settings" element={<DealerSettingsPage />} />
+
+              {/* Policy, Safety & Sitemap Routes */}
+              <Route path="/legal/:slug" element={<LegalInfoPage pageType="legal" />} />
+              <Route path="/safety-guidelines" element={<LegalInfoPage pageType="safety" />} />
+              <Route path="/sitemap" element={<LegalInfoPage pageType="sitemap" />} />
+
+              {/* Protected Customer Portal */}
+              <Route path="/dashboard" element={<ProtectedRoute><CustomerDashboardPage /></ProtectedRoute>} />
+              <Route path="/dashboard/orders" element={<ProtectedRoute><CustomerOrdersPage /></ProtectedRoute>} />
+              <Route path="/dashboard/orders/:orderId" element={<ProtectedRoute><CustomerOrderDetailsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/messages" element={<ProtectedRoute><CustomerMessagesPage /></ProtectedRoute>} />
+              <Route path="/dashboard/notifications" element={<ProtectedRoute><CustomerNotificationsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/earnings" element={<ProtectedRoute><CustomerEarningsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/saved-dealers" element={<ProtectedRoute><CustomerSavedDealersPage /></ProtectedRoute>} />
+              <Route path="/dashboard/profile" element={<ProtectedRoute><CustomerProfilePage /></ProtectedRoute>} />
+              <Route path="/dashboard/settings" element={<ProtectedRoute><CustomerSettingsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/support" element={<ProtectedRoute><CustomerSupportPage /></ProtectedRoute>} />
+
+              {/* Protected Dealer Portal */}
+              <Route path="/dealer" element={<ProtectedRoute><DealerDashboardPage /></ProtectedRoute>} />
+              <Route path="/dealer/requests" element={<ProtectedRoute><DealerIncomingRequestsPage /></ProtectedRoute>} />
+              <Route path="/dealer/submit-offer" element={<ProtectedRoute><DealerSubmitOfferPage /></ProtectedRoute>} />
+              <Route path="/dealer/submit-offer/:listingId" element={<ProtectedRoute><DealerSubmitOfferPage /></ProtectedRoute>} />
+              <Route path="/dealer/offers" element={<ProtectedRoute><DealerMyOffersPage /></ProtectedRoute>} />
+              <Route path="/dealer/pickups" element={<ProtectedRoute><DealerPickupsPage /></ProtectedRoute>} />
+              <Route path="/dealer/pricing" element={<ProtectedRoute><DealerPricingPage /></ProtectedRoute>} />
+              <Route path="/dealer/inventory" element={<ProtectedRoute><DealerInventoryPage /></ProtectedRoute>} />
+              <Route path="/dealer/earnings" element={<ProtectedRoute><DealerEarningsPage /></ProtectedRoute>} />
+              <Route path="/dealer/customers" element={<ProtectedRoute><DealerCustomersPage /></ProtectedRoute>} />
+              <Route path="/dealer/reviews" element={<ProtectedRoute><DealerReviewsPage /></ProtectedRoute>} />
+              <Route path="/dealer/profile" element={<ProtectedRoute><DealerBusinessProfilePage /></ProtectedRoute>} />
+              <Route path="/dealer/settings" element={<ProtectedRoute><DealerSettingsPage /></ProtectedRoute>} />
+
+              {/* Admin Portal */}
               <Route path="/admin" element={<AdminDashboardPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/admin/dealers" element={<AdminDealersPage />} />
@@ -128,11 +153,14 @@ export function App() {
               <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
               <Route path="/admin/roles" element={<AdminRolesPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
+
+              {/* Auth */}
               <Route path="/auth/:mode" element={<AuthPage />} />
               <Route path="/auth" element={<Navigate to="/auth/login" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
+          <Footer />
           <MobileBottomNav />
         </div>
       </BrowserRouter>

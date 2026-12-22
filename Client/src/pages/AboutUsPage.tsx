@@ -120,7 +120,7 @@ export const AboutUsPage: React.FC = () => {
       </section>
 
       {/* 5. MISSION & VISION */}
-      <section className="py-16 bg-[#F8FAF9] border-b border-[#E2E8F0]">
+      <section id="mission" className="py-16 bg-[#F8FAF9] border-b border-[#E2E8F0]">
         <div className="scravix-container grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white border border-[#E2E8F0] rounded-[16px] p-8 space-y-3">
             <h2 className="text-[24px] font-bold text-[#14532D]">Our Mission</h2>

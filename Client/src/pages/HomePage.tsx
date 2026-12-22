@@ -26,7 +26,6 @@ import { DealerPartnerSection } from '../components/home/DealerPartnerSection';
 import { SustainabilitySection } from '../components/home/SustainabilitySection';
 import { TestimonialsSection } from '../components/home/TestimonialsSection';
 import { FaqSection } from '../components/home/FaqSection';
-import { FinalCtaBanner } from '../components/home/FinalCtaBanner';
 
 const HOMEPAGE_CATEGORIES: {
   title: string;
@@ -302,7 +301,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 3. SCRAP CATEGORIES SECTION (9 Categories, 4-column desktop grid) */}
-      <section className="py-16 scravix-container">
+      <section id="categories" className="py-16 scravix-container">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="text-[36px] sm:text-[42px] font-bold text-[#111827] leading-[1.15]">
             Turn Your Unused Items Into Value
@@ -589,9 +588,6 @@ export const HomePage: React.FC = () => {
 
       {/* 13. FREQUENTLY ASKED QUESTIONS */}
       <FaqSection />
-
-      {/* 14. FINAL CALL-TO-ACTION BANNER */}
-      <FinalCtaBanner />
     </div>
   );
 };

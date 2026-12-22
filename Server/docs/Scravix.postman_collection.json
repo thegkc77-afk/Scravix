@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "Scravix Marketplace API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth — Register Customer",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/register/customer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Amitabh Seller\",\n  \"email\": \"seller@example.com\",\n  \"password\": \"Password123!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth — Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"seller@example.com\",\n  \"password\": \"Password123!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Dealers — Geospatial Discovery",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dealers?lat=25.5941&lng=85.1376&radiusKm=15&materialSlug=iron&quantityKg=40"
+      }
+    },
+    {
+      "name": "Scrap Requests — Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/scrap-requests",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Home Iron Lot\",\n  \"items\": [{ \"materialId\": \"<MATERIAL_ID>\", \"estimatedWeightKg\": 25 }],\n  \"pickupAddress\": { \"street\": \"Road 4\", \"locality\": \"Kankarbagh\", \"city\": \"Patna\", \"pincode\": \"800020\" },\n  \"coordinates\": [85.15, 25.60]\n}"
+        }
+      }
+    }
+  ]
+}
