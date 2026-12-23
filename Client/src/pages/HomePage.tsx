@@ -60,7 +60,7 @@ const HOMEPAGE_CATEGORIES: {
   {
     title: 'Glass',
     desc: 'Glass bottles, jars and containers.',
-    image: '/images/cat-plastic-glass.jpg',
+    image: '/images/cat-glass.jpg',
     materialParam: 'glass',
   },
   {
@@ -72,7 +72,7 @@ const HOMEPAGE_CATEGORIES: {
   {
     title: 'Appliances',
     desc: 'Old household electrical appliances.',
-    image: '/images/cat-ewaste.jpg',
+    image: '/images/cat-appliances.jpg',
     materialParam: 'appliances',
   },
   {
@@ -227,7 +227,7 @@ export const HomePage: React.FC = () => {
               <div className="relative rounded-[16px] overflow-hidden border border-[#E2E8F0] shadow-sm bg-white aspect-[4/4.3]">
                 <img
                   src="/images/hero-worker.jpg"
-                  alt="Scrap collection worker with digital scale and neatly organised cardboard, newspapers, and metal recyclables"
+                  alt="Scrap dealer weighing material on a traditional hanging balance at his shop"
                   className="w-full h-full object-cover"
                 />
 

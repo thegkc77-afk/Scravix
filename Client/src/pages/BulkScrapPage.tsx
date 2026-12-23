@@ -127,7 +127,7 @@ export const BulkScrapPage: React.FC = () => {
             <div className="rounded-[16px] overflow-hidden border border-[#E2E8F0] aspect-[16/10]">
               <img
                 src="/images/dealer-shop-2.jpg"
-                alt="Organised industrial scrap metal and bulk recycling yard"
+                alt="Recycling plant with bales of sorted paper and a materials handler"
                 className="w-full h-full object-cover"
               />
             </div>

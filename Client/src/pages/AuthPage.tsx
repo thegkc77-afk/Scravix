@@ -626,7 +626,7 @@ export const AuthPage: React.FC = () => {
         <div className="relative z-10 rounded-[16px] overflow-hidden border border-white/15 aspect-[16/10] mt-8">
           <img
             src="/images/hero-worker.jpg"
-            alt="Organised recyclable materials and scrap collector"
+            alt="Scrap dealer weighing material on a traditional hanging balance at his shop"
             className="w-full h-full object-cover"
           />
         </div>

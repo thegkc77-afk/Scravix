@@ -77,7 +77,7 @@ export const DealerOnboardingPage: React.FC = () => {
             <div className="rounded-[16px] overflow-hidden border border-white/15 aspect-[16/10]">
               <img
                 src="/images/dealer-shop-1.jpg"
-                alt="Local scrap dealer shop with digital weighing scale"
+                alt="Scrap yard with an excavator loading end-of-life vehicles"
                 className="w-full h-full object-cover"
               />
             </div>

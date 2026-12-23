@@ -20,7 +20,7 @@ export const DealerPartnerSection: React.FC = () => {
             <div className="rounded-[16px] overflow-hidden border border-white/15 aspect-[4/3.6] bg-white/5">
               <img
                 src="/images/dealer-shop-1.jpg"
-                alt="Indian scrap collection shop with digital scale and organised materials"
+                alt="Scrap yard with an excavator loading end-of-life vehicles"
                 className="w-full h-full object-cover"
                 loading="lazy"
               />

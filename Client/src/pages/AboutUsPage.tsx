@@ -51,7 +51,7 @@ export const AboutUsPage: React.FC = () => {
             <div className="rounded-[16px] overflow-hidden border border-[#E2E8F0] aspect-[16/10]">
               <img
                 src="/images/hero-worker.jpg"
-                alt="Indian scrap collection ecosystem with organised recyclables"
+                alt="Scrap dealer weighing material on a traditional hanging balance at his shop"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -204,7 +204,7 @@ export const AboutUsPage: React.FC = () => {
             <div className="rounded-[16px] overflow-hidden border border-[#E2E8F0] aspect-[16/10]">
               <img
                 src="/images/cat-metals.jpg"
-                alt="Sorted recyclable metals prepared for recovery"
+                alt="Crushed scrap metal ready for recycling"
                 className="w-full h-full object-cover"
               />
             </div>

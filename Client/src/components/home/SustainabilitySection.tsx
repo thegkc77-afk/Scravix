@@ -72,7 +72,7 @@ export const SustainabilitySection: React.FC = () => {
             <div className="rounded-[16px] overflow-hidden border border-[#E2E8F0] bg-white aspect-[4/3.5]">
               <img
                 src="/images/hero-scrap.jpg"
-                alt="Organised recyclable materials ready for responsible recovery"
+                alt="Bales of sorted waste paper stacked at a recycling facility"
                 className="w-full h-full object-cover"
                 loading="lazy"
               />

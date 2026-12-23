@@ -49,7 +49,7 @@ export const ServiceTiersSection: React.FC = () => {
           <div className="h-52 sm:h-60 overflow-hidden border-t border-[#16A34A]/15">
             <img
               src="/images/cat-paper.jpg"
-              alt="Household recycling collection with newspapers and cardboard"
+              alt="Man carrying a stack of old newspapers collected for recycling"
               className="w-full h-full object-cover"
               loading="lazy"
             />
@@ -90,7 +90,7 @@ export const ServiceTiersSection: React.FC = () => {
           <div className="h-52 sm:h-60 overflow-hidden border-t border-white/10">
             <img
               src="/images/dealer-shop-2.jpg"
-              alt="Organised bulk scrap warehouse and commercial collection"
+              alt="Recycling plant with bales of sorted paper and a materials handler"
               className="w-full h-full object-cover"
               loading="lazy"
             />

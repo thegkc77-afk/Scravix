@@ -38,7 +38,7 @@ export const FinalCtaBanner: React.FC = () => {
             <div className="rounded-[16px] overflow-hidden border border-white/15 aspect-[4/3]">
               <img
                 src="/images/cat-copper.jpg"
-                alt="Sorted copper and brass recyclables"
+                alt="Stripped copper wire bundled for recycling"
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
